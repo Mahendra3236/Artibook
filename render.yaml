@@ -1,4 +1,4 @@
-﻿# Render "Blueprint": on render.com choose New > Blueprint and pick this repository.
+# Render "Blueprint": on render.com choose New > Blueprint and pick this repository.
 # It creates the website and a PostgreSQL database and connects them.
 services:
   - type: web
