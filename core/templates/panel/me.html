@@ -1,0 +1,54 @@
+{% extends "panel/_base.html" %}
+{% block title %}My admin profile · Admin{% endblock %}
+{% block panel %}
+<div class="card admin-hero">
+  <span class="admin-avatar">{{ user.username|first|upper }}</span>
+  <div class="grow">
+    <div class="eyebrow admin-eyebrow">{% include "core/_icon.html" with name="shield" cls="mini" %} {% if user.is_superuser %}Superuser{% else %}Administrator{% endif %}</div>
+    <h1>{{ user.get_full_name|default:user.username }}</h1>
+    <div class="muted">@{{ user.username }}{% if user.email %} · {{ user.email }}{% endif %}</div>
+    <div class="hero-badges">
+      <span class="pill neutral">Admin since {{ user.date_joined|date:"M j, Y" }}</span>
+      {% if user.last_login %}<span class="pill neutral">Last login {{ user.last_login|date:"M j, H:i" }}</span>{% endif %}
+      <span class="pill admin-pill">{{ n_actions }} admin action{{ n_actions|pluralize }}</span>
+    </div>
+  </div>
+</div>
+<p class="muted small admin-note">This is an administrator account. It's kept separate from the app: it doesn't appear as a builder,
+  can't post, chat or add friends, and has no public profile. Use a normal account if you also want to use Artibook as a member.</p>
+
+<div class="panel-cols">
+  <div>
+    <form method="post" class="card settings-form">{% csrf_token %}<input type="hidden" name="form" value="profile">
+      <h2>Admin details</h2>
+      {% for field in form %}<div class="field-row"><label class="strong" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}
+        {% for e in field.errors %}<div class="err small">{{ e }}</div>{% endfor %}</div>{% endfor %}
+      <div class="settings-save"><button class="btn">Save details</button></div>
+    </form>
+    <form method="post" class="card settings-form">{% csrf_token %}<input type="hidden" name="form" value="password">
+      <h2>Change password</h2>
+      {% for field in pw %}<div class="field-row"><label class="strong" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}
+        {% for e in field.errors %}<div class="err small">{{ e }}</div>{% endfor %}</div>{% endfor %}
+      <div class="settings-save"><button class="btn">Change password</button></div>
+    </form>
+  </div>
+  <div class="side-stack">
+    <div class="card">
+      <div class="card-head"><h2>Theme</h2></div>
+      <div class="menu-theme panel-theme" role="group" aria-label="Theme">{% csrf_token %}
+        <button type="button" data-set-theme="dark" class="{% if prefs.theme == 'dark' %}on{% endif %}">{% include "core/_icon.html" with name="moon" %}Dark</button>
+        <button type="button" data-set-theme="light" class="{% if prefs.theme == 'light' %}on{% endif %}">{% include "core/_icon.html" with name="sun" %}Light</button>
+        <button type="button" data-set-theme="system" class="{% if prefs.theme == 'system' %}on{% endif %}">{% include "core/_icon.html" with name="monitor" %}System</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Your admin actions</h2></div>
+      <ul class="act-list">{% for a in actions %}{% include "panel/_entry.html" %}{% empty %}<li class="muted small">No admin actions yet.</li>{% endfor %}</ul>
+    </div>
+    <div class="card protect-card">
+      {% include "core/_icon.html" with name="lock" %}
+      <p class="small">Admin accounts can't be deleted from inside the panel, and the last superuser can never be deleted, so you can't lock yourself out by mistake.</p>
+    </div>
+  </div>
+</div>
+{% endblock %}

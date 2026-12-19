@@ -1,0 +1,41 @@
+{% extends "panel/_base.html" %}
+{% block title %}Users · Admin{% endblock %}
+{% block panel %}
+<header class="panel-head"><div><h1>Users</h1><p class="muted">{{ total }} account{{ total|pluralize }} on Artibook.</p></div></header>
+<form class="filter-bar card" method="get">
+  <input type="search" name="q" value="{{ q }}" placeholder="Search name, username or email" aria-label="Search users">
+  <select name="sort" aria-label="Sort">
+    <option value="new" {% if sort == 'new' %}selected{% endif %}>Newest first</option>
+    <option value="old" {% if sort == 'old' %}selected{% endif %}>Oldest first</option>
+    <option value="active" {% if sort == 'active' %}selected{% endif %}>Recently active</option>
+    <option value="posts" {% if sort == 'posts' %}selected{% endif %}>Most posts</option>
+    <option value="name" {% if sort == 'name' %}selected{% endif %}>Username A–Z</option>
+  </select>
+  <button class="btn">Apply</button>
+</form>
+<div class="card user-table-card">
+  <table class="user-table">
+    <thead><tr><th>User</th><th>Joined</th><th>Last active</th><th class="num">Posts</th><th class="num">Projects</th><th>Status</th></tr></thead>
+    <tbody>
+    {% for u in page %}
+      <tr style="--d:{{ forloop.counter }}" class="click-row" data-href="{% url 'panel_user' u.pk %}">
+        <td><a class="user-cell" href="{% url 'panel_user' u.pk %}"><span class="avatar sm">{{ u.username|first|upper }}{% if u.online %}<i class="on-dot"></i>{% endif %}</span>
+          <span><span class="strong">{{ u.username }}</span><span class="muted tiny" style="display:block">{{ u.get_full_name|default:u.email|default:"—" }}</span></span></a></td>
+        <td class="muted small">{{ u.date_joined|date:"M j, Y" }}</td>
+        <td class="muted small">{% if u.online %}<span class="good-text">Online now</span>{% elif u.profile.last_active %}{{ u.profile.last_active|timesince }} ago{% else %}—{% endif %}</td>
+        <td class="num">{{ u.n_posts }}</td><td class="num">{{ u.n_projects }}</td>
+        <td>{% if u.is_superuser %}<span class="pill admin-pill">Superuser</span>{% elif u.is_staff %}<span class="pill admin-pill">Admin</span>{% endif %}
+            {% if not u.is_active %}<span class="pill bad-pill">Deactivated</span>{% elif not u.is_staff %}<span class="pill neutral">Member</span>{% endif %}</td>
+      </tr>
+    {% empty %}<tr><td colspan="6" class="muted">No users match.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  {% include "panel/_pager.html" %}
+</div>
+<script>
+  // the whole row opens the user's page
+  document.querySelectorAll('.click-row').forEach(function (tr) {
+    tr.addEventListener('click', function (e) { if (!e.target.closest('a')) location.href = tr.dataset.href; });
+  });
+</script>
+{% endblock %}

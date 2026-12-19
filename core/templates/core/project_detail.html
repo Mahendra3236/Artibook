@@ -1,0 +1,63 @@
+{% extends "core/base.html" %}
+{% block title %}{{ project.title }}{% endblock %}
+{% block content %}
+<div class="layout2">
+  <section>
+    <div class="card">
+      <div class="row gap">
+        <span class="pill {{ project.category }}">{{ project.get_category_display }}</span>
+        <span class="pill neutral">{{ project.get_stage_display }}</span>
+        <span class="muted small push">Visible to: {{ project.get_visibility_display }}</span>
+      </div>
+      <h1>{{ project.title }}</h1>
+      <p class="lead">{{ project.summary }}</p>
+      {% if project.description %}<div class="prose">{{ project.description|linebreaks }}</div>{% endif %}
+      <div class="muted small">by <a href="{% url 'profile' project.owner.username %}">{{ project.owner.get_full_name|default:project.owner.username }}</a> · updated {{ project.updated|timesince }} ago</div>
+      {% if is_owner %}<div class="row gap top"><a class="btn ghost sm" href="{% url 'project_edit' project.pk %}">Edit project</a></div>{% endif %}
+    </div>
+
+    <div class="card">
+      <div class="row gap"><h2>Plan</h2><span class="muted push">{{ project.progress }}% done</span></div>
+      <div class="progress"><span style="width: {{ project.progress }}%"></span></div>
+      <ul class="steps">
+        {% for s in steps %}
+        <li class="step {% if s.done %}done{% endif %}">
+          {% if is_owner %}
+          <form method="post" action="{% url 'step_toggle' s.pk %}">{% csrf_token %}
+            <button class="check" title="Mark {% if s.done %}not {% endif %}done">{% if s.done %}✓{% endif %}</button></form>
+          {% else %}<span class="check">{% if s.done %}✓{% endif %}</span>{% endif %}
+          <div class="grow">
+            <div class="strong">{{ s.title }}</div>
+            {% if s.notes %}<div class="muted small">{{ s.notes }}</div>{% endif %}
+          </div>
+          {% if s.due_date %}<span class="muted small">Due {{ s.due_date|date:"M j" }}</span>{% endif %}
+          {% if is_owner %}
+          <form method="post" action="{% url 'step_delete' s.pk %}">{% csrf_token %}<button class="link danger small" title="Remove step">✕</button></form>
+          {% endif %}
+        </li>
+        {% empty %}
+        <li class="muted">No steps yet.{% if is_owner %} Add the first one below.{% endif %}</li>
+        {% endfor %}
+      </ul>
+      {% if is_owner %}
+      <form method="post" class="form step-form">{% csrf_token %}
+        <h4>Add a step</h4>
+        {{ step_form.as_div }}
+        <button class="btn sm">Add step</button>
+      </form>
+      {% endif %}
+    </div>
+  </section>
+
+  <aside>
+    <div class="card">
+      <h4>Shared about this project</h4>
+      {% for p in posts %}
+        <div class="mini-post"><span class="strong">{{ p.author.username }}</span> <span class="muted small">{{ p.created|timesince }} ago</span><p>{% if p.body %}{{ p.body|truncatechars:140 }}{% elif p.media_type == "video" %}🎬 shared a video{% else %}📷 shared a photo{% endif %}</p></div>
+      {% empty %}
+        <p class="muted small">Nothing shared yet.{% if is_owner and project.visibility != 'private' %} Post about it from your <a href="{% url 'feed' %}">feed</a>.{% elif is_owner %} Make it visible to friends or everyone to share it.{% endif %}</p>
+      {% endfor %}
+    </div>
+  </aside>
+</div>
+{% endblock %}

@@ -1,0 +1,38 @@
+/* Artibook look for Django's built-in admin (uses the admin's own colour variables) */
+:root, html[data-theme="dark"], html[data-theme="light"] {
+  --primary: #6366f1; --secondary: #4f46e5; --accent: #c084fc; --primary-fg: #fff;
+  --header-color: #eef0ff; --header-branding-color: #fff; --header-bg: #0b0d17; --header-link-color: #c7d2fe;
+  --breadcrumbs-bg: #151830; --breadcrumbs-fg: #8e93b8; --breadcrumbs-link-fg: #c7d2fe;
+  --link-fg: #a5b4fc; --link-hover-color: #c7d2fe; --link-selected-fg: #c084fc;
+  --body-fg: #e6e8fb; --body-bg: #0f1121; --body-quiet-color: #8e93b8; --body-medium-color: #c9cce6; --body-loud-color: #fff;
+  --hairline-color: #262a4a; --border-color: #2c3156; --darkened-bg: #151830; --selected-bg: #262a4d; --selected-row: #1f2342;
+  --button-fg: #fff; --button-bg: #6366f1; --button-hover-bg: #4f46e5; --default-button-bg: #4f46e5; --default-button-hover-bg: #4338ca;
+  --close-button-bg: #3a3f6a; --close-button-hover-bg: #4b5180; --delete-button-bg: #e11d48; --delete-button-hover-bg: #be123c;
+  --object-tools-fg: #fff; --object-tools-bg: #3a3f6a; --object-tools-hover-bg: #6366f1;
+  --message-success-bg: #064e3b; --message-warning-bg: #713f12; --message-error-bg: #7f1d1d;
+  --font-family-primary: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color-scheme: dark;
+}
+body { background: radial-gradient(900px 400px at 0% 0%, rgba(99,102,241,.12), transparent 60%), var(--body-bg); }
+#header { background: rgba(11,13,23,.9); border-bottom: 1px solid #262a4a; padding: 12px 30px; }
+#site-name a { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.25rem; letter-spacing: -.01em; }
+.ab-logo { width: 32px; height: 32px; border-radius: 10px; display: inline-grid; place-items: center; color: #fff;
+  background: linear-gradient(135deg, #7c7cff, #c084fc 55%, #f472b6); box-shadow: 0 4px 16px rgba(124,124,255,.45); }
+.ab-sub { font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: #8e93b8; margin-top: 4px; }
+.ab-tools { display: flex; align-items: center; gap: 14px; font-size: .85rem; }
+.ab-tools a { color: #c7d2fe !important; text-decoration: none; }
+.ab-panel-btn { padding: 7px 14px; border-radius: 99px; color: #fff !important; font-weight: 700;
+  background: linear-gradient(135deg, #7c7cff, #c084fc 55%, #f472b6); box-shadow: 0 6px 18px rgba(168,85,247,.35); }
+.ab-user { color: #8e93b8; }
+div.breadcrumbs { border-bottom: 1px solid #262a4a; padding: 12px 30px; }
+.module, #changelist-filter, .dashboard .module, #content-related .module { border-radius: 16px; overflow: hidden; border: 1px solid #262a4a; background: #151830; }
+.module h2, .module caption, .inline-group h2 { background: linear-gradient(135deg, #4f46e5, #7c3aed); border-radius: 0; font-weight: 700; letter-spacing: .02em; }
+#content h1 { font-weight: 800; letter-spacing: -.01em; }
+.button, input[type=submit], input[type=button], .submit-row input, a.button { border-radius: 10px !important; font-weight: 700; }
+input[type=text], input[type=password], input[type=email], input[type=url], input[type=number], textarea, select, .vTextField {
+  border-radius: 10px; border: 1px solid #2c3156; background: #0f1121; color: #e6e8fb; padding: 7px 10px; }
+#changelist table thead th { background: #1b1f3b; }
+#changelist .actions { border-radius: 12px; }
+tr:nth-child(odd), .row-form-errors { background: transparent; }
+#nav-sidebar { background: #0f1121; border-right: 1px solid #262a4a; }
+.toggle-nav-sidebar { background: #151830; border-color: #262a4a; }

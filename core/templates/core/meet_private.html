@@ -1,0 +1,12 @@
+{% extends "core/base.html" %}
+{% block title %}Private meeting{% endblock %}
+{% block content %}
+<div class="narrow">
+  <div class="card empty">
+    {% include "core/_icon.html" with name="lock" cls="empty-ico" %}
+    <h2>This meeting is private</h2>
+    <p>{{ meeting.host.username }} only lets friends and chat members join their meetings.</p>
+    <a class="btn ghost" href="{% url 'meet_home' %}">Back to meetings</a>
+  </div>
+</div>
+{% endblock %}

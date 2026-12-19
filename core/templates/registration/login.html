@@ -1,0 +1,34 @@
+{% extends "registration/auth_base.html" %}
+{% block title %}Log in{% endblock %}
+{% block card %}
+<div class="wave" aria-hidden="true">👋</div>
+<h2>Welcome back</h2>
+<p class="sub">Log in to see what your friends are building.</p>
+
+{% if form.non_field_errors %}
+<div class="alert shake">Wrong username or password. Please try again.</div>
+{% endif %}
+
+<form method="post" data-loading novalidate>{% csrf_token %}
+  <div class="field" style="--i:1">
+    <label for="id_username">Username</label>
+    <div class="input-wrap">
+      <span class="icon" aria-hidden="true">👤</span>
+      <input type="text" name="username" id="id_username" autocomplete="username" autofocus required
+             value="{{ form.username.value|default:'' }}" placeholder="your username">
+    </div>
+  </div>
+  <div class="field" style="--i:2">
+    <label for="id_password">Password</label>
+    <div class="input-wrap">
+      <span class="icon" aria-hidden="true">🔒</span>
+      <input type="password" name="password" id="id_password" autocomplete="current-password" required placeholder="••••••••">
+      <button type="button" class="peek" data-toggle-password="id_password" aria-pressed="false">Show</button>
+    </div>
+  </div>
+  <input type="hidden" name="next" value="{{ next }}">
+  <button type="submit" class="submit" style="--i:3"><span>Log in</span></button>
+</form>
+
+<p class="switch" style="--i:4">New to Artibook? <a href="{% url 'signup' %}">Create an account</a></p>
+{% endblock %}

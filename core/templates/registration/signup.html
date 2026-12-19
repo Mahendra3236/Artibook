@@ -1,0 +1,25 @@
+{% extends "registration/auth_base.html" %}
+{% block title %}Join{% endblock %}
+{% block showcase_title %}Your next big idea<br><span class="shine">starts here.</span>{% endblock %}
+{% block card %}
+<div class="wave" aria-hidden="true">🚀</div>
+<h2>Join Artibook</h2>
+<p class="sub">Save your projects, plan them, and share ideas with other builders.</p>
+
+<form method="post" data-loading novalidate>{% csrf_token %}
+  {% for field in form %}
+  <div class="field{% if field.errors %} has-error{% endif %}" style="--i:{{ forloop.counter }}">
+    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+    <div class="input-wrap">
+      {{ field }}
+      {% if field.name == "password1" %}<button type="button" class="peek" data-toggle-password="{{ field.id_for_label }}" aria-pressed="false">Show</button>{% endif %}
+    </div>
+    {% for e in field.errors %}<div class="err">{{ e }}</div>{% endfor %}
+    {% if field.name == "password1" and not field.errors %}<div class="hint">At least 8 characters, not too common, not only numbers.</div>{% endif %}
+  </div>
+  {% endfor %}
+  <button type="submit" class="submit" style="--i:8"><span>Create account</span></button>
+</form>
+
+<p class="switch" style="--i:9">Already have an account? <a href="{% url 'login' %}">Log in</a></p>
+{% endblock %}

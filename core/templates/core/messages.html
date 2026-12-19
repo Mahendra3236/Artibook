@@ -1,0 +1,126 @@
+{% extends "core/base.html" %}
+{% load artibook static %}
+{% block title %}{% if active %}{{ active.display }}{% else %}Messages{% endif %}{% endblock %}
+{% block main_class %}messenger-page{% endblock %}
+{% block content %}
+<div class="messenger {% if active %}has-active{% endif %}">
+  <!-- conversation list -->
+  <aside class="conv-list">
+    <div class="conv-head">
+      <h1>Messages</h1>
+      <div class="row">
+        <a class="icon-btn" href="{% url 'meet_home' %}" title="Meetings" aria-label="Meetings">{% include "core/_icon.html" with name="video" %}</a>
+        <a class="icon-btn" href="{% url 'new_conversation' %}" title="New chat or group" aria-label="New chat or group">{% include "core/_icon.html" with name="pen" %}</a>
+      </div>
+    </div>
+    <input type="search" class="conv-search" id="conv-search" placeholder="Search chats" aria-label="Search chats">
+    <div class="conv-items" id="conv-items">
+      {% for c in convs %}
+      <a class="conv-item {% if active and c.pk == active.pk %}active{% endif %} {% if c.unread %}unread{% endif %}" href="{{ c.get_absolute_url }}" data-name="{{ c.display|lower }}" style="--d:{{ forloop.counter }}">
+        <span class="conv-avatar {% if c.is_group %}group{% endif %}">
+          {% if c.is_group %}{% include "core/_icon.html" with name="users" %}{% else %}{{ c.display|first|upper }}{% endif %}
+        </span>
+        <span class="grow">
+          <span class="conv-name">{{ c.display }}</span>
+          <span class="conv-last">{% if c.last %}{% if c.last.unsent %}<i>Message unsent</i>{% elif c.last.kind == "meeting" %}📹 Video call{% elif c.last.kind == "project" %}📁 Shared a project{% elif c.last.sender == user %}You: {{ c.last.body|truncatechars:40 }}{% else %}{{ c.last.body|truncatechars:44 }}{% endif %}{% else %}Say hi 👋{% endif %}</span>
+        </span>
+        <span class="conv-meta">
+          {% if c.last %}<span class="tiny muted">{{ c.last.created|ago }}</span>{% endif %}
+          {% if c.unread %}<span class="unread-dot">{{ c.unread }}</span>{% endif %}
+        </span>
+      </a>
+      {% empty %}
+      <div class="conv-empty">
+        {% include "core/_icon.html" with name="chat" cls="empty-ico" %}
+        <p>No chats yet.</p>
+        <a class="btn sm" href="{% url 'new_conversation' %}">Start a chat</a>
+      </div>
+      {% endfor %}
+    </div>
+  </aside>
+
+  <!-- open chat -->
+  <section class="thread">
+    {% if active %}
+    <header class="thread-head">
+      <a class="icon-btn back-btn" href="{% url 'inbox' %}" aria-label="Back to chats">{% include "core/_icon.html" with name="back" %}</a>
+      <span class="conv-avatar sm {% if active.is_group %}group{% endif %}">{% if active.is_group %}{% include "core/_icon.html" with name="users" %}{% else %}{{ active.display|first|upper }}{% endif %}</span>
+      <div class="grow">
+        <div class="strong">{{ active.display }}</div>
+        <div class="tiny muted presence" id="presence">{% if active.is_group %}{{ active.members|length }} members{% else %}Direct message{% endif %}</div>
+      </div>
+      <form method="post" action="{% url 'start_call' active.pk %}">{% csrf_token %}
+        <button class="icon-btn call-btn" title="Start a video call" aria-label="Start a video call">{% include "core/_icon.html" with name="video" %}</button>
+      </form>
+      <button class="icon-btn" type="button" id="info-toggle" title="Details" aria-label="Chat details" aria-expanded="false">{% include "core/_icon.html" with name="info" %}</button>
+    </header>
+
+    <div class="thread-body">
+      <div class="msgs" id="msgs" data-conv="{{ active.pk }}" data-last="{{ last_id }}">
+        {% for m in msgs %}{% include "core/_message.html" %}{% empty %}
+        <div class="msg-row system" id="first-hint"><span>This is the start of your chat. Share an idea! 💡</span></div>
+        {% endfor %}
+        <div class="msg-row them typing-row" id="typing" hidden aria-live="polite">
+          <span class="avatar xs" id="typing-avatar">·</span>
+          <div class="bubble-wrap"><div class="sender-name" id="typing-name"></div>
+            <div class="bubble typing-bubble" aria-label="typing"><i></i><i></i><i></i></div></div>
+        </div>
+      </div>
+      {{ status|json_script:"chat-status" }}
+      <script id="chat-meta" type="application/json">{"group": {{ active.is_group|yesno:"true,false" }}, "now": {{ now_ms }}, "editMinutes": 15}</script>
+
+      <aside class="thread-info" id="thread-info" hidden>
+        <h4>{% if active.is_group %}Group members{% else %}About{% endif %}</h4>
+        {% for u in active.members %}
+        <a class="person-row" href="{% url 'profile' u.username %}">
+          <span class="avatar sm">{{ u.username|first|upper }}</span>
+          <span class="grow"><span class="strong">{{ u.username }}{% if u == user %} (you){% endif %}</span>
+            <span class="muted tiny" style="display:block">{{ u.profile.headline }}</span></span>
+        </a>
+        {% endfor %}
+        {% if active.is_group %}
+        <form method="post" action="{% url 'rename_group' active.pk %}" class="info-form">{% csrf_token %}
+          <label class="label" for="g-title">Group name</label>
+          <div class="row gap"><input type="text" id="g-title" name="title" value="{{ active.title }}" maxlength="80" placeholder="Name this group"><button class="btn sm">Save</button></div>
+        </form>
+        <form method="post" action="{% url 'add_members' active.pk %}" class="info-form">{% csrf_token %}
+          <label class="label" for="g-add">Add people (usernames, comma separated)</label>
+          <div class="row gap"><input type="text" id="g-add" placeholder="e.g. arjun, maya" data-split-to="members"><button class="btn sm ghost">Add</button></div>
+        </form>
+        <form method="post" action="{% url 'leave_group' active.pk %}" onsubmit="return confirm('Leave this group?')">{% csrf_token %}
+          <button class="link danger small">Leave group</button>
+        </form>
+        {% endif %}
+      </aside>
+    </div>
+
+    <form class="composer" id="composer" method="post" action="{% url 'send_message' active.pk %}">{% csrf_token %}
+      <div class="share-pop" id="share-pop" hidden>
+        <div class="share-pop-head">Share one of your projects</div>
+        {% for p in my_projects %}
+        <button type="button" class="share-pick" data-project="{{ p.pk }}"><span class="pill {{ p.category }}">{{ p.get_category_display }}</span> {{ p.title }}</button>
+        {% empty %}
+        <p class="muted small">No shareable projects yet. Make one visible to friends or everyone first.</p>
+        {% endfor %}
+      </div>
+      <button type="button" class="icon-btn" id="share-project" title="Share a project" aria-label="Share a project" aria-expanded="false">{% include "core/_icon.html" with name="folder" %}</button>
+      <textarea name="body" id="msg-input" rows="1" maxlength="4000" placeholder="Message {{ active.display }}…" aria-label="Message"></textarea>
+      <input type="hidden" name="project" id="msg-project">
+      <button class="send-btn" aria-label="Send">{% include "core/_icon.html" with name="send" %}</button>
+    </form>
+    {% else %}
+    <div class="thread-empty">
+      <div class="big-ico">{% include "core/_icon.html" with name="chat" %}</div>
+      <h2>Your messages</h2>
+      <p class="muted">Talk one-to-one or in groups, share projects, and jump into a video call together.</p>
+      <div class="row gap center">
+        <a class="btn" href="{% url 'new_conversation' %}">{% include "core/_icon.html" with name="pen" %} New chat</a>
+        <a class="btn ghost" href="{% url 'meet_home' %}">{% include "core/_icon.html" with name="video" %} Meetings</a>
+      </div>
+    </div>
+    {% endif %}
+  </section>
+</div>
+
+<script src="{% vstatic 'core/messenger.js' %}"></script>
+{% endblock %}

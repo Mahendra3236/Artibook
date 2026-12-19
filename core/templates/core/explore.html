@@ -1,0 +1,26 @@
+{% extends "core/base.html" %}
+{% block title %}Explore{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Explore public projects</h1>
+  <form method="get" class="row gap search">
+    <input type="search" name="q" value="{{ q }}" placeholder="Search projects">
+    <select name="category"><option value="">All categories</option>
+      {% for value, label in categories %}<option value="{{ value }}" {% if category == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+    <button class="btn">Search</button>
+  </form>
+</div>
+<div class="grid">
+  {% for p in projects %}
+  <a class="card project-card {{ p.category }}" href="{{ p.get_absolute_url }}">
+    <div class="row gap"><span class="pill {{ p.category }}">{{ p.get_category_display }}</span><span class="pill neutral">{{ p.get_stage_display }}</span></div>
+    <h3>{{ p.title }}</h3>
+    <p class="muted">{{ p.summary }}</p>
+    <div class="muted small">by {{ p.owner.get_full_name|default:p.owner.username }}</div>
+  </a>
+  {% empty %}
+  <div class="card empty">No public projects match.</div>
+  {% endfor %}
+</div>
+{% endblock %}

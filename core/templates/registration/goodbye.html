@@ -1,0 +1,14 @@
+{% extends "registration/auth_base.html" %}
+{% block title %}Logged out{% endblock %}
+{% block showcase_title %}See you<br><span class="shine">soon.</span>{% endblock %}
+{% block showcase_text %}Keep thinking about your ideas. Artibook will keep your plans safe until you're back.{% endblock %}
+{% block card %}
+<svg class="check" viewBox="0 0 52 52" aria-hidden="true">
+  <circle class="check-circle" cx="26" cy="26" r="24"/>
+  <path class="check-mark" d="M15 27 l7 7 l15 -16"/>
+</svg>
+<h2>You're logged out</h2>
+<p class="sub">Thanks for building with Artibook today.</p>
+<a class="submit as-link" href="{% url 'login' %}" style="--i:2"><span>Log in again</span></a>
+<a class="ghost-btn" href="{% url 'landing' %}" style="--i:3">Back to home</a>
+{% endblock %}

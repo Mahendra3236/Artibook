@@ -1,0 +1,18 @@
+{% extends "core/base.html" %}
+{% block title %}{{ person.username }}{% endblock %}
+{% block content %}
+<div class="narrow">
+  <div class="card empty">
+    {% include "core/_icon.html" with name="block" cls="empty-ico" %}
+    {% if i_blocked %}
+      <h2>You blocked {{ person.username }}</h2>
+      <p>You won't see their posts and they can't message you or add you.</p>
+      <form method="post" action="{% url 'unblock_user' person.username %}">{% csrf_token %}<button class="btn">Unblock {{ person.username }}</button></form>
+    {% else %}
+      <h2>This profile isn't available</h2>
+      <p>The link may be broken, or the profile is hidden from you.</p>
+      <a class="btn ghost" href="{% url 'feed' %}">Back to feed</a>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,5 @@
+Django>=6.1,<6.2
+whitenoise>=6.7          # serves CSS/JS efficiently in production
+gunicorn>=23.0           # production web server (used on Linux hosts like Render)
+dj-database-url>=2.2     # reads the DATABASE_URL setting
+psycopg[binary]>=3.2     # PostgreSQL driver

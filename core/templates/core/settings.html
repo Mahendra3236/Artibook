@@ -1,0 +1,168 @@
+{% extends "core/base.html" %}
+{% block title %}{% if title %}{{ title }} · {% endif %}Settings{% endblock %}
+{% block main_class %}settings-page{% endblock %}
+{% block content %}
+<div class="settings {% if section %}has-section{% endif %}">
+  <!-- left menu -->
+  <nav class="settings-nav" aria-label="Settings sections">
+    <div class="settings-me">
+      <a class="avatar" href="{% url 'profile' user.username %}">{{ user.username|first|upper }}</a>
+      <div><div class="strong">Settings &amp; privacy</div><div class="muted tiny">{{ user.get_full_name|default:user.username }} · @{{ user.username }}</div></div>
+    </div>
+    {% for slug, name, icon, desc in sections %}
+      {% if forloop.counter0 == 0 %}<div class="nav-group">Your account</div>{% elif slug == "privacy" %}<div class="nav-group">Privacy &amp; notifications</div>{% elif slug == "meetings" %}<div class="nav-group">Preferences</div>{% elif slug == "blocked" %}<div class="nav-group">Security &amp; data</div>{% endif %}
+      <a class="settings-link {% if section == slug %}active{% endif %}" href="{% url 'settings_section' slug %}" style="--d:{{ forloop.counter }}">
+        <span class="s-ico">{% include "core/_icon.html" with name=icon %}</span>
+        <span class="grow"><span class="strong">{{ name }}</span><span class="muted tiny">{{ desc }}</span></span>
+        {% include "core/_icon.html" with name="chevron" cls="chev" %}
+      </a>
+    {% endfor %}
+    {% if user.is_staff %}
+    <a class="settings-link" href="{% url 'panel' %}">
+      <span class="s-ico">{% include "core/_icon.html" with name="shield" %}</span>
+      <span class="grow"><span class="strong">Admin panel</span><span class="muted tiny">Activity, users and moderation</span></span>
+      {% include "core/_icon.html" with name="chevron" cls="chev" %}
+    </a>
+    {% endif %}
+    <a class="settings-link logout-link" href="{% url 'logout' %}">
+      <span class="s-ico">{% include "core/_icon.html" with name="logout" %}</span><span class="grow strong">Log out</span>
+    </a>
+  </nav>
+
+  <!-- section -->
+  <section class="settings-body">
+    {% if not section %}
+      <div class="settings-welcome">
+        <div class="big-ico">{% include "core/_icon.html" with name="settings" %}</div>
+        <h2>Settings &amp; privacy</h2>
+        <p class="muted">Choose a section on the left to manage your account, privacy, notifications, meetings and more.</p>
+      </div>
+    {% else %}
+      <div class="settings-head">
+        <a class="icon-btn back-btn" href="{% url 'settings' %}" aria-label="Back to settings">{% include "core/_icon.html" with name="back" %}</a>
+        <h1>{{ title }}</h1>
+      </div>
+
+      {# ---------- sections built from a form ---------- #}
+      {% if section == "account" or section == "profile" or section == "password" or section == "privacy" or section == "notifications" or section == "meetings" %}
+      <form method="post" class="card settings-form">{% csrf_token %}
+        {% if section == "meetings" %}<p class="muted small intro">These apply every time you join a call or meeting. You can still change mic and camera during a call.</p>{% endif %}
+        {% if section == "notifications" %}<p class="muted small intro">Turned-off items won't appear in Notifications or in the counts in the top bar.</p>{% endif %}
+        {% if section == "privacy" %}<p class="muted small intro">Blocked people can never message you, add you or see your posts, whatever these say.</p>{% endif %}
+        {{ form.non_field_errors }}
+        {% for field in form %}
+          {% if field.widget_type == "checkbox" %}
+          <label class="switch-row">
+            <span class="grow"><span class="strong">{{ field.label }}</span>{% if field.help_text %}<span class="muted tiny">{{ field.help_text }}</span>{% endif %}</span>
+            {{ field }}<span class="switch" aria-hidden="true"></span>
+          </label>
+          {% else %}
+          <div class="field-row">
+            <label for="{{ field.id_for_label }}" class="strong">{{ field.label }}</label>
+            {% if field.help_text %}<div class="muted tiny">{{ field.help_text|safe }}</div>{% endif %}
+            {{ field }}
+            {% for e in field.errors %}<div class="err small">{{ e }}</div>{% endfor %}
+          </div>
+          {% endif %}
+        {% endfor %}
+        <div class="settings-save"><button class="btn">Save changes</button></div>
+      </form>
+      {% endif %}
+
+      {% if section == "appearance" %}
+      <form method="post" class="card settings-form" id="appearance-form">{% csrf_token %}
+        <div class="field-row">
+          <span class="strong">Theme</span>
+          <div class="muted tiny">“Use system setting” follows your phone or computer, switching between light and dark automatically.</div>
+          <div class="theme-pick">
+            {% for value, label in form.fields.theme.choices %}
+            <label class="theme-card">
+              <input type="radio" name="theme" value="{{ value }}" {% if form.theme.value == value %}checked{% endif %}>
+              <span class="preview {{ value }}"><i class="bar"></i><i class="c1"></i><i class="c2"></i><i class="dot"></i></span>
+              <span class="name">{% if value == "dark" %}{% include "core/_icon.html" with name="moon" %}{% elif value == "light" %}{% include "core/_icon.html" with name="sun" %}{% else %}{% include "core/_icon.html" with name="monitor" %}{% endif %} {{ label }}</span>
+            </label>
+            {% endfor %}
+          </div>
+        </div>
+        <div class="field-row">
+          <span class="strong">Accent colour</span>
+          <div class="accent-pick">
+            {% for value, name, hex in accents %}
+            <label class="accent-swatch" title="{{ name }}"><input type="radio" name="accent" value="{{ value }}" {% if form.accent.value == value %}checked{% endif %}>
+              <span style="--sw: {{ hex }}"></span><em>{{ name }}</em></label>
+            {% endfor %}
+          </div>
+        </div>
+        <div class="field-row">
+          <span class="strong">Text size</span>
+          <div class="seg">
+            {% for value, name in form.fields.text_size.choices %}
+            <label><input type="radio" name="text_size" value="{{ value }}" {% if form.text_size.value == value %}checked{% endif %}><span class="ts-{{ value }}">{{ name }}</span></label>
+            {% endfor %}
+          </div>
+        </div>
+        <label class="switch-row">
+          <span class="grow"><span class="strong">{{ form.reduce_motion.label }}</span><span class="muted tiny">{{ form.reduce_motion.help_text }}</span></span>
+          {{ form.reduce_motion }}<span class="switch" aria-hidden="true"></span>
+        </label>
+        <div class="settings-save"><button class="btn">Save changes</button></div>
+      </form>
+      <script>
+        // preview the theme as soon as you pick it (it's saved when you press Save)
+        document.querySelectorAll('#appearance-form input[name=theme]').forEach(function (r) {
+          r.addEventListener('change', function () { applyTheme(r.value); });
+        });
+      </script>
+      {% endif %}
+
+      {% if section == "blocked" %}
+      <div class="card">
+        <p class="muted small intro">Blocked people can't message you, add you as a friend, see your posts or join meetings you host. To block someone, open their profile and use the ⋯ menu.</p>
+        {% for b in blocks %}
+        <div class="person-row">
+          <span class="avatar sm">{{ b.blocked.username|first|upper }}</span>
+          <span class="grow"><span class="strong">{{ b.blocked.username }}</span><span class="muted tiny" style="display:block">Blocked {{ b.created|timesince }} ago</span></span>
+          <form method="post" action="{% url 'unblock_user' b.blocked.username %}">{% csrf_token %}<input type="hidden" name="next" value="settings"><button class="btn sm ghost">Unblock</button></form>
+        </div>
+        {% empty %}<p class="muted">You haven't blocked anyone.</p>{% endfor %}
+      </div>
+      {% endif %}
+
+      {% if section == "security" %}
+      <div class="card">
+        <div class="info-line"><span class="muted">Account created</span><span>{{ joined|date:"M j, Y" }}</span></div>
+        <div class="info-line"><span class="muted">Last login</span><span>{{ last_login|date:"M j, Y, H:i"|default:"—" }}</span></div>
+        <div class="info-line"><span class="muted">This browser</span><span class="pill business">Active now</span></div>
+        <div class="info-line"><span class="muted">Other logged-in browsers</span><span>{{ other_sessions }}</span></div>
+        <form method="post" action="{% url 'logout_others' %}" class="top">{% csrf_token %}
+          <button class="btn ghost" {% if not other_sessions %}disabled{% endif %}>{% include "core/_icon.html" with name="logout" %} Log out of all other browsers</button>
+        </form>
+        <p class="muted tiny">Lost a device or used a shared computer? This logs it out. To be safe, also <a href="{% url 'settings_section' 'password' %}">change your password</a>.</p>
+      </div>
+      {% endif %}
+
+      {% if section == "data" %}
+      <div class="card">
+        <h3>Download your information</h3>
+        <p class="muted small">Get a copy of your account, profile, {{ counts.projects }} project{{ counts.projects|pluralize }} with their plans, {{ counts.posts }} post{{ counts.posts|pluralize }}, your comments and {{ counts.messages }} message{{ counts.messages|pluralize }} you sent, as a JSON file.</p>
+        <a class="btn" href="{% url 'download_data' %}">{% include "core/_icon.html" with name="download" %} Download my data</a>
+      </div>
+      <div class="card danger-card">
+        <h3>Delete account</h3>
+        <p class="muted small">This permanently deletes your account and everything in it. It can't be undone. Consider downloading your data first.</p>
+        <form method="post" class="settings-form plain">{% csrf_token %}
+          <div class="field-row">
+            <label for="{{ form.password.id_for_label }}" class="strong">{{ form.password.label }}</label>
+            {{ form.password }}
+            {% for e in form.password.errors %}<div class="err small">{{ e }}</div>{% endfor %}
+          </div>
+          <label class="check-row">{{ form.confirm }} <span>{{ form.confirm.label }}</span></label>
+          {% for e in form.confirm.errors %}<div class="err small">Please tick the box to confirm.</div>{% endfor %}
+          <button class="btn danger-btn">Delete my account</button>
+        </form>
+      </div>
+      {% endif %}
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

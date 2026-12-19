@@ -1,0 +1,15 @@
+{% extends "admin/base.html" %}
+{% load artibook %}
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | Artibook admin{% endblock %}
+{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% vstatic 'core/admin.css' %}">{% endblock %}
+{% block branding %}
+<div id="site-name"><a href="{% url 'admin:index' %}"><span class="ab-logo">A</span> Artibook <span class="ab-sub">database</span></a></div>
+{% endblock %}
+{% block usertools %}
+<div id="user-tools" class="ab-tools">
+  <a class="ab-panel-btn" href="{% url 'panel' %}">✦ Admin panel</a>
+  <a href="{% url 'feed' %}">View site</a>
+  {% if user.is_active and user.is_staff %}<span class="ab-user">{% firstof user.get_short_name user.get_username %}</span>{% endif %}
+</div>
+{% endblock %}
+{% block nav-global %}{% endblock %}

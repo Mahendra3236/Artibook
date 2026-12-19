@@ -1,0 +1,24 @@
+﻿# Render "Blueprint": on render.com choose New > Blueprint and pick this repository.
+# It creates the website and a PostgreSQL database and connects them.
+services:
+  - type: web
+    name: artibook
+    runtime: python
+    plan: free
+    buildCommand: bash build.sh
+    startCommand: gunicorn artibook.wsgi:application
+    envVars:
+      - key: DJANGO_SECRET_KEY
+        generateValue: true          # Render makes a long random key for you
+      - key: DJANGO_DEBUG
+        value: "0"
+      - key: PYTHON_VERSION
+        value: "3.13.1"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: artibook-db
+          property: connectionString
+
+databases:
+  - name: artibook-db
+    plan: free

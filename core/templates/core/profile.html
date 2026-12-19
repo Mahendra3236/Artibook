@@ -1,0 +1,110 @@
+{% extends "core/base.html" %}
+{% block title %}{{ person.get_full_name|default:person.username }}{% endblock %}
+{% block content %}
+<div class="card profile-head">
+  <div class="avatar xl">{{ person.username|first|upper }}</div>
+  <div class="grow">
+    <h1>{{ person.get_full_name|default:person.username }}</h1>
+    <div class="lead">{{ person.profile.headline }}</div>
+    <div class="muted small">@{{ person.username }}{% if person.profile.location %} · {{ person.profile.location }}{% endif %}{% if user == person or person_prefs.show_friend_list %} · {{ friend_count }} friend{{ friend_count|pluralize }}{% endif %}
+      {% if person.profile.website %} · <a href="{{ person.profile.website }}" rel="noopener nofollow" target="_blank">website</a>{% endif %}</div>
+    {% if person.profile.bio %}<p>{{ person.profile.bio }}</p>{% endif %}
+  </div>
+  <div class="profile-side">
+    {% if user == person %}
+      <div class="profile-actions">
+        <a class="btn ghost" href="{% url 'settings_section' 'profile' %}">Edit profile</a>
+        <a class="btn ghost logout-btn" href="{% url 'logout' %}">{% include "core/_icon.html" with name="logout" %} Log out</a>
+      </div>
+    {% elif user.is_staff %}
+      <div class="profile-actions"><a class="btn" href="{% url 'panel_user' person.pk %}">{% include "core/_icon.html" with name="shield" %} Manage in admin panel</a></div>
+    {% elif user.is_authenticated %}
+      <div class="profile-actions">
+      <a class="btn ghost" href="{% url 'dm_with' person.username %}">{% include "core/_icon.html" with name="chat" %} Message</a>
+      {% if not friendship %}
+        {% if person_prefs.who_can_friend != "nobody" %}
+        <form method="post" action="{% url 'friend_request' person.username %}">{% csrf_token %}<button class="btn">Add friend</button></form>
+        {% endif %}
+      {% elif friendship.status == 'pending' %}
+        {% if friendship.to_user == user %}<a class="btn" href="{% url 'notifications' %}">Respond to request</a>
+        {% else %}<span class="pill neutral">Request sent</span>{% endif %}
+      {% else %}
+        <form method="post" action="{% url 'friend_remove' person.username %}" onsubmit="return confirm('Remove friend?')">{% csrf_token %}<button class="btn ghost">Friends ✓</button></form>
+      {% endif %}
+      </div>
+    {% endif %}
+
+    {% if user.is_authenticated and not user.is_staff %}
+    <!-- three-dot menu -->
+    <details class="menu dots-menu">
+      <summary class="icon-btn" aria-label="More options" title="More options">{% include "core/_icon.html" with name="dots" %}</summary>
+      <div class="menu-pop">
+        {% if user == person %}
+          {% if user.is_staff %}<a href="{% url 'panel' %}">{% include "core/_icon.html" with name="shield" %} Admin panel</a>{% endif %}
+          <a href="{% url 'settings' %}">{% include "core/_icon.html" with name="settings" %} Settings &amp; privacy</a>
+          <a href="{% url 'settings_section' 'profile' %}">{% include "core/_icon.html" with name="pen" %} Edit profile</a>
+          <a href="{% url 'settings_section' 'privacy' %}">{% include "core/_icon.html" with name="shield" %} Privacy</a>
+          <a href="{% url 'settings_section' 'notifications' %}">{% include "core/_icon.html" with name="bulb" %} Notifications</a>
+          <a href="{% url 'settings_section' 'meetings' %}">{% include "core/_icon.html" with name="video" %} Meeting settings</a>
+          <a href="{% url 'settings_section' 'appearance' %}">{% include "core/_icon.html" with name="spark" %} Appearance</a>
+          <div class="menu-label">Theme</div>
+          <div class="menu-theme" role="group" aria-label="Theme">{% csrf_token %}
+            <button type="button" data-set-theme="dark" class="{% if prefs.theme == 'dark' %}on{% endif %}">{% include "core/_icon.html" with name="moon" %}Dark</button>
+            <button type="button" data-set-theme="light" class="{% if prefs.theme == 'light' %}on{% endif %}">{% include "core/_icon.html" with name="sun" %}Light</button>
+            <button type="button" data-set-theme="system" class="{% if prefs.theme == 'system' %}on{% endif %}">{% include "core/_icon.html" with name="monitor" %}System</button>
+          </div>
+          <button type="button" data-copy="{{ request.scheme }}://{{ request.get_host }}{% url 'profile' person.username %}">{% include "core/_icon.html" with name="link" %} Copy profile link</button>
+          <hr>
+          <a href="{% url 'logout' %}" class="danger">{% include "core/_icon.html" with name="logout" %} Log out</a>
+        {% else %}
+          <a href="{% url 'dm_with' person.username %}">{% include "core/_icon.html" with name="chat" %} Send message</a>
+          <button type="button" data-copy="{{ request.scheme }}://{{ request.get_host }}{% url 'profile' person.username %}">{% include "core/_icon.html" with name="link" %} Copy profile link</button>
+          <hr>
+          <form method="post" action="{% url 'block_user' person.username %}" onsubmit="return confirm('Block {{ person.username }}? They won\'t be able to message you, add you or see your posts.')">{% csrf_token %}
+            <button class="danger">{% include "core/_icon.html" with name="block" %} Block {{ person.username }}</button>
+          </form>
+        {% endif %}
+      </div>
+    </details>
+    {% endif %}
+  </div>
+</div>
+
+<div class="layout2">
+  <section>
+    <h2>Posts</h2>
+    {% for p in posts %}
+    <div class="card"><span class="pill {{ p.category }}">{{ p.get_category_display }}</span>
+      <span class="muted small">{{ p.created|timesince }} ago</span>
+      {% if p.media and p.media_type == "image" %}<img class="profile-media" src="{{ p.media.url }}" alt="Photo" loading="lazy">
+      {% elif p.media and p.media_type == "video" %}<video class="profile-media" src="{{ p.media.url }}#t=0.1" controls playsinline preload="metadata"></video>{% endif %}
+      {% if p.body %}<div class="post-body">{{ p.body|linebreaks }}</div>{% endif %}</div>
+    {% empty %}<div class="card empty">No posts yet.</div>{% endfor %}
+  </section>
+  <aside>
+    <h2>Projects</h2>
+    {% for p in projects %}
+    <a class="card project-card {{ p.category }}" href="{{ p.get_absolute_url }}">
+      <span class="pill {{ p.category }}">{{ p.get_category_display }}</span>
+      <h3>{{ p.title }}</h3><p class="muted small">{{ p.summary }}</p>
+      <div class="progress"><span style="width: {{ p.progress }}%"></span></div>
+    </a>
+    {% empty %}<div class="card empty">No visible projects.</div>{% endfor %}
+  </aside>
+</div>
+{% endblock %}
+
+<script>
+  document.querySelectorAll('[data-copy]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      navigator.clipboard && navigator.clipboard.writeText(b.dataset.copy).then(function () {
+        var old = b.lastChild.textContent; b.lastChild.textContent = ' Copied!';
+        setTimeout(function () { b.lastChild.textContent = old; b.closest('details').open = false; }, 1200);
+      });
+    });
+  });
+  // close the menu when clicking anywhere else
+  document.addEventListener('click', function (e) {
+    document.querySelectorAll('details.menu[open]').forEach(function (d) { if (!d.contains(e.target)) d.open = false; });
+  });
+</script>

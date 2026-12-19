@@ -1,0 +1,67 @@
+{% load static artibook %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %} · Artibook</title>
+  <link rel="stylesheet" href="{% vstatic 'core/auth.css' %}">
+</head>
+<body class="auth-page">
+  <div class="bg">
+    <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span>
+    <span class="grid-lines"></span>
+  </div>
+
+  <div class="auth-shell">
+    <aside class="showcase">
+      <a class="brand" href="{% url 'landing' %}"><span class="logo">A</span>Artibook</a>
+      <div class="showcase-copy">
+        <h1>{% block showcase_title %}Where ideas<br><span class="shine">become projects.</span>{% endblock %}</h1>
+        <p>{% block showcase_text %}Save your projects, plan every step, and share ideas, innovation and business with builders like you.{% endblock %}</p>
+      </div>
+      <div class="floaters" aria-hidden="true">
+        <div class="floater f1"><span class="tag idea">Idea</span><strong>Failure log for founders</strong><span class="meta">💡 24 inspired</span></div>
+        <div class="floater f2"><span class="tag innovation">Innovation</span><strong>SolarPack prototype v2</strong>
+          <span class="bar"><span></span></span><span class="meta">68% of plan done</span></div>
+        <div class="floater f3"><span class="tag business">Business</span><strong>FarmLink signed 3 pilots</strong><span class="meta">🤝 12 comments</span></div>
+      </div>
+    </aside>
+
+    <main class="panel">
+      <div class="card">
+        {% block card %}{% endblock %}
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // Show / hide password
+    document.querySelectorAll('[data-toggle-password]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var input = document.getElementById(btn.dataset.togglePassword);
+        var show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        btn.textContent = show ? 'Hide' : 'Show';
+        btn.setAttribute('aria-pressed', show);
+      });
+    });
+    // Button loading state on submit
+    document.querySelectorAll('form[data-loading]').forEach(function (f) {
+      f.addEventListener('submit', function () {
+        var b = f.querySelector('button[type=submit]');
+        if (b) { b.classList.add('loading'); }
+      });
+    });
+    // Card tilt that follows the mouse (desktop only)
+    var card = document.querySelector('.card');
+    if (card && window.matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) {
+      card.addEventListener('mousemove', function (e) {
+        var r = card.getBoundingClientRect();
+        var x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+        card.style.transform = 'perspective(900px) rotateY(' + x * 4 + 'deg) rotateX(' + (-y * 4) + 'deg)';
+      });
+      card.addEventListener('mouseleave', function () { card.style.transform = ''; });
+    }
+  </script>
+</body>
+</html>

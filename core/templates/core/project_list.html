@@ -1,0 +1,22 @@
+{% extends "core/base.html" %}
+{% block title %}My projects{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>My projects</h1>
+  <a class="btn" href="{% url 'project_create' %}">+ New project</a>
+</div>
+<div class="grid">
+  {% for p in projects %}
+  <a class="card project-card {{ p.category }}" href="{{ p.get_absolute_url }}">
+    <div class="row gap"><span class="pill {{ p.category }}">{{ p.get_category_display }}</span>
+      <span class="muted small push">{{ p.get_visibility_display }}</span></div>
+    <h3>{{ p.title }}</h3>
+    <p class="muted">{{ p.summary }}</p>
+    <div class="progress"><span style="width: {{ p.progress }}%"></span></div>
+    <div class="muted small">{{ p.step_done }}/{{ p.step_total }} steps · {{ p.get_stage_display }}</div>
+  </a>
+  {% empty %}
+  <div class="card empty">You haven't saved a project yet. <a href="{% url 'project_create' %}">Start one</a>.</div>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,53 @@
+{% extends "core/base.html" %}
+{% block title %}Meetings{% endblock %}
+{% block content %}
+<div class="section-hero meet-hero">
+  <div>
+    <div class="eyebrow meet-eyebrow">{% include "core/_icon.html" with name="video" cls="mini" %} Meetings</div>
+    <h1>Video meetings for builders.</h1>
+    <p class="muted">Start a call, share the link, and work on ideas together face to face, from anywhere.</p>
+  </div>
+</div>
+
+<div class="meet-actions">
+  <form method="post" class="card meet-card new">{% csrf_token %}
+    <input type="hidden" name="action" value="new">
+    <div class="meet-card-ico">{% include "core/_icon.html" with name="video" %}</div>
+    <h2>New meeting</h2>
+    <p class="muted small">Get a link you can share with anyone on Artibook.</p>
+    <input type="text" name="title" maxlength="100" placeholder="Meeting name (optional)" aria-label="Meeting name">
+    <button class="btn block lg">{% include "core/_icon.html" with name="video" %} Start a meeting</button>
+  </form>
+
+  <form method="post" class="card meet-card join">{% csrf_token %}
+    <input type="hidden" name="action" value="join">
+    <div class="meet-card-ico alt">{% include "core/_icon.html" with name="link" %}</div>
+    <h2>Join a meeting</h2>
+    <p class="muted small">Paste the link you were sent, or type the code (like <code>abc-defg-hij</code>).</p>
+    <input type="text" name="code" required placeholder="Link or code" aria-label="Meeting link or code" autocomplete="off">
+    <button class="btn block lg ghost">Join</button>
+  </form>
+</div>
+
+{% if mine or joined %}
+<h2 class="section-title">Your meetings</h2>
+<div class="recent-list">
+  {% for m in mine %}
+  <a class="notif card" href="{{ m.get_absolute_url }}">
+    <span class="notif-ico big">{% include "core/_icon.html" with name="video" %}</span>
+    <div class="grow"><span class="strong">{{ m.title|default:"Untitled meeting" }}</span>
+      <div class="muted tiny">{{ m.code }} · you host · {{ m.created|timesince }} ago</div></div>
+    {% if m.ended %}<span class="pill neutral">Ended</span>{% elif m.live_count %}<span class="live-badge"><span class="live-dot"></span>{{ m.live_count }} in call</span>{% else %}<span class="pill business">Open</span>{% endif %}
+  </a>
+  {% endfor %}
+  {% for m in joined %}
+  <a class="notif card" href="{{ m.get_absolute_url }}">
+    <span class="notif-ico big innovation">{% include "core/_icon.html" with name="users" %}</span>
+    <div class="grow"><span class="strong">{{ m.title|default:"Meeting" }}</span>
+      <div class="muted tiny">{{ m.code }} · hosted by {{ m.host.username }}</div></div>
+    {% if m.ended %}<span class="pill neutral">Ended</span>{% elif m.live_count %}<span class="live-badge"><span class="live-dot"></span>{{ m.live_count }} in call</span>{% endif %}
+  </a>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

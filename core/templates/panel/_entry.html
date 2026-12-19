@@ -1,0 +1,9 @@
+{% load artibook %}<li class="act {{ a.tone }}" data-id="{{ a.id }}">
+  <span class="act-ico">{% include "core/_icon.html" with name=a.icon %}</span>
+  <div class="grow">
+    <div class="act-text">{% if a.link %}<a href="{{ a.link }}">{{ a.summary }}</a>{% else %}{{ a.summary }}{% endif %}</div>
+    <div class="act-meta"><span class="act-kind">{{ a.get_kind_display }}</span>
+      {% if a.actor %} · <a href="{% url 'panel_user' a.actor.pk %}">@{{ a.actor_name }}</a>{% elif a.actor_name %} · @{{ a.actor_name }} (deleted){% endif %}
+      · <time datetime="{{ a.created.isoformat }}" title="{{ a.created }}">{{ a.created|ago }}</time></div>
+  </div>
+</li>

@@ -1,0 +1,98 @@
+{% extends "core/base.html" %}
+{% load artibook %}
+{% block title %}Share an idea{% endblock %}
+{% block content %}
+<div class="narrow">
+  <div class="page-head"><a class="icon-btn" href="{% url 'feed' %}" aria-label="Back">{% include "core/_icon.html" with name="back" %}</a>
+    <h1 class="grow">Share an idea</h1></div>
+
+  <form method="post" enctype="multipart/form-data" class="card compose" id="compose-form">{% csrf_token %}
+    {% if form.non_field_errors %}<div class="form-alert">{{ form.non_field_errors.0 }}</div>{% endif %}
+    <div class="row gap"><span class="avatar sm">{{ user.username|first|upper }}</span><span class="strong">{{ user.username }}</span></div>
+
+    <textarea name="body" id="compose-body" maxlength="3000"
+      placeholder="Share an idea, an innovation or a business insight...">{{ form.body.value|default:'' }}</textarea>
+    <div class="counter muted tiny"><span id="count">0</span>/3000</div>
+
+    <!-- photo / video -->
+    <div class="media-drop" id="drop">
+      <input type="file" name="media" id="media-input" accept="image/jpeg,image/png,image/gif,image/webp,video/mp4,video/webm,video/quicktime">
+      <label for="media-input" class="media-empty" id="media-empty">
+        <span class="media-icons">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="9" r="1.8"/><path d="m21 15-5-5-11 11"/></svg>
+          {% include "core/_icon.html" with name="camera" %}
+        </span>
+        <span class="strong">Add a photo or video</span>
+        <span class="muted tiny">Tap to choose, or drag a file here · Photos up to 10 MB · Videos up to 100 MB</span>
+      </label>
+      <div class="media-preview" id="media-preview" hidden>
+        <button type="button" class="media-remove" id="media-remove" aria-label="Remove photo or video">✕</button>
+        <span class="media-kind" id="media-kind"></span>
+      </div>
+    </div>
+    {% for e in form.media.errors %}<div class="err small">{{ e }}</div>{% endfor %}
+
+    <div class="label">Category</div>
+    <div class="cat-pick">
+      {% for value, label in categories %}
+      <label class="cat {{ value }}"><input type="radio" name="category" value="{{ value }}" {% if form.category.value == value or not form.category.value and forloop.first %}checked{% endif %}>
+        <span><i class="emo">{{ value|cat_emoji }}</i> {{ label }}</span></label>
+      {% endfor %}
+    </div>
+
+    <div class="label">Link a project <span class="muted">(optional)</span></div>
+    {{ form.project }}
+
+    <button class="btn block lg" id="share-btn">{% include "core/_icon.html" with name="pen" %} <span>Share</span></button>
+  </form>
+</div>
+<script>
+  var ta = document.getElementById('compose-body'), c = document.getElementById('count');
+  function upd() { c.textContent = ta.value.length; }
+  ta.addEventListener('input', upd); upd();
+
+  var input = document.getElementById('media-input'), drop = document.getElementById('drop'),
+      empty = document.getElementById('media-empty'), preview = document.getElementById('media-preview'),
+      kindTag = document.getElementById('media-kind'), url = null;
+  var LIMIT = { image: 10, video: 100 };
+
+  function clearMedia() {
+    input.value = '';
+    if (url) URL.revokeObjectURL(url);
+    preview.querySelectorAll('img,video').forEach(function (el) { el.remove(); });
+    preview.hidden = true; empty.hidden = false; drop.classList.remove('has-media');
+  }
+  function showFile(file) {
+    if (!file) return clearMedia();
+    var kind = file.type.indexOf('video/') === 0 ? 'video' : file.type.indexOf('image/') === 0 ? 'image' : null;
+    if (!kind) { alert('Please choose a photo or a video.'); return clearMedia(); }
+    if (file.size > LIMIT[kind] * 1024 * 1024) { alert('That file is too big. ' + (kind === 'video' ? 'Videos' : 'Photos') + ' can be up to ' + LIMIT[kind] + ' MB.'); return clearMedia(); }
+    if (url) URL.revokeObjectURL(url);
+    url = URL.createObjectURL(file);
+    preview.querySelectorAll('img,video').forEach(function (el) { el.remove(); });
+    var el = document.createElement(kind === 'video' ? 'video' : 'img');
+    el.src = url;
+    if (kind === 'video') { el.controls = true; el.muted = true; el.playsInline = true; el.autoplay = true; el.loop = true; }
+    else el.alt = 'Preview of your photo';
+    preview.insertBefore(el, preview.firstChild);
+    kindTag.textContent = (kind === 'video' ? '🎬 Video' : '📷 Photo') + ' · ' + (file.size / 1048576).toFixed(1) + ' MB';
+    preview.hidden = false; empty.hidden = true; drop.classList.add('has-media');
+  }
+  input.addEventListener('change', function () { showFile(input.files[0]); });
+  document.getElementById('media-remove').addEventListener('click', clearMedia);
+  ['dragenter', 'dragover'].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add('dragging'); }); });
+  ['dragleave', 'drop'].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove('dragging'); }); });
+  drop.addEventListener('drop', function (e) {
+    var f = e.dataTransfer.files[0];
+    if (!f) return;
+    var dt = new DataTransfer(); dt.items.add(f); input.files = dt.files;
+    showFile(f);
+  });
+
+  document.getElementById('compose-form').addEventListener('submit', function (e) {
+    if (!ta.value.trim() && !input.files.length) { e.preventDefault(); ta.focus(); ta.placeholder = 'Write something or add a photo or video first ✍️'; return; }
+    var b = document.getElementById('share-btn');
+    b.disabled = true; b.querySelector('span').textContent = input.files.length ? 'Uploading…' : 'Sharing…';
+  });
+</script>
+{% endblock %}

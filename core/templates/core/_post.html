@@ -1,0 +1,63 @@
+{% load artibook %}<article class="post" id="post-{{ post.pk }}">
+  <header class="post-head">
+    <a class="ring sm {{ post.category }}" href="{% url 'profile' post.author.username %}"><span class="ring-face">{{ post.author.username|first|upper }}</span></a>
+    <div class="grow">
+      <a class="strong" href="{% url 'profile' post.author.username %}">{{ post.author.username }}</a>
+      <div class="sub-line">
+        <i class="emo">{{ post.category|cat_emoji }}</i>{{ post.get_category_display }}{% if post.show_project %} · <a href="{{ post.project.get_absolute_url }}">{{ post.project.title }}</a>{% endif %}
+      </div>
+    </div>
+    {% if post.author == user %}
+    <details class="menu">
+      <summary aria-label="Post options">{% include "core/_icon.html" with name="menu" %}</summary>
+      <div class="menu-pop">
+        <form method="post" action="{% url 'post_delete' post.pk %}" onsubmit="return confirm('Delete this post?')">{% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.get_full_path }}">
+          <button class="danger">Delete post</button>
+        </form>
+      </div>
+    </details>
+    {% endif %}
+  </header>
+
+  {% if post.media and post.media_type == "image" %}
+  <div class="post-media tile-like" title="Double-click to inspire">
+    <img src="{{ post.media.url }}" alt="Photo shared by {{ post.author.username }}" loading="lazy" decoding="async">
+    <span class="tile-pop" aria-hidden="true">{% include "core/_icon.html" with name="spark" sw="1.5" %}</span>
+  </div>
+  {% elif post.media and post.media_type == "video" %}
+  <div class="post-media video">
+    <video src="{{ post.media.url }}#t=0.1" controls playsinline preload="metadata" muted loop data-autoplay></video>
+    <span class="tile-pop" aria-hidden="true">{% include "core/_icon.html" with name="spark" sw="1.5" %}</span>
+  </div>
+  {% else %}
+  <div class="tile {{ post.category }} {% if post.body|length < 120 %}big{% elif post.body|length < 260 %}mid{% endif %}" title="Double-click to inspire">
+    <div class="tile-text">{{ post.body|linebreaksbr }}</div>
+    <span class="tile-pop" aria-hidden="true">{% include "core/_icon.html" with name="spark" sw="1.5" %}</span>
+  </div>
+  {% endif %}
+
+  <div class="post-actions">
+    <form method="post" action="{% url 'post_like' post.pk %}" class="inspire-form">{% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.get_full_path }}#post-{{ post.pk }}">
+      <button class="icon-btn inspire {% if post.liked %}on{% endif %}" aria-pressed="{{ post.liked|yesno:'true,false' }}" title="Inspire">
+        {% include "core/_icon.html" with name="spark" %}</button>
+    </form>
+    <button type="button" class="icon-btn" data-focus="c-{{ post.pk }}" title="Comment">{% include "core/_icon.html" with name="comment" %}</button>
+    <button type="button" class="icon-btn share" data-share="{% url 'feed' %}#post-{{ post.pk }}" title="Share link">{% include "core/_icon.html" with name="send" %}<span class="copied-tip">Link copied</span></button>
+  </div>
+
+  <div class="post-meta">
+    <div class="strong">{{ post.like_count }} inspired</div>
+    {% if post.media and post.body %}<div class="caption"><a class="strong" href="{% url 'profile' post.author.username %}">{{ post.author.username }}</a> {{ post.body|linebreaksbr }}</div>{% endif %}
+    {% for c in post.comments.all %}
+    <div class="comment"><a class="strong" href="{% url 'profile' c.author.username %}">{{ c.author.username }}</a> {{ c.body }}</div>
+    {% endfor %}
+    <div class="muted tiny">{{ post.created|timesince }} ago</div>
+    <form method="post" action="{% url 'post_comment' post.pk %}" class="comment-form">{% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.get_full_path }}#post-{{ post.pk }}">
+      <input type="text" name="body" id="c-{{ post.pk }}" placeholder="Add a comment..." maxlength="1000" required>
+      <button class="text-btn">Post</button>
+    </form>
+  </div>
+</article>

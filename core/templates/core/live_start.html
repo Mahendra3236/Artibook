@@ -1,0 +1,27 @@
+{% extends "core/base.html" %}
+{% block title %}Go live{% endblock %}
+{% block content %}
+<div class="narrow">
+  <div class="page-head"><a class="icon-btn" href="{% url 'live_list' %}" aria-label="Back">{% include "core/_icon.html" with name="back" %}</a>
+    <h1 class="grow">Go live</h1></div>
+  <form method="post" class="card compose">{% csrf_token %}
+    <div class="go-live-art" aria-hidden="true">
+      <span class="pulse-ring"></span><span class="pulse-ring r2"></span>
+      <span class="go-live-icon">{% include "core/_icon.html" with name="live" %}</span>
+    </div>
+    <div class="label">What are you working on?</div>
+    {{ form.title }} {{ form.title.errors }}
+    <div class="label">Category</div>
+    <div class="cat-pick">
+      {% for value, label in form.fields.category.choices %}
+      <label class="cat {{ value }}"><input type="radio" name="category" value="{{ value }}" {% if form.category.value == value or not form.category.value and forloop.first %}checked{% endif %}>
+        <span>{% include "core/_icon.html" with name="spark" cls="mini" %} {{ label }}</span></label>
+      {% endfor %}
+    </div>
+    <div class="label">Link a project <span class="muted">(optional)</span></div>
+    {{ form.project }}
+    <p class="muted small">Next you'll choose your camera or your screen. Anyone logged in to Artibook can watch.</p>
+    <button class="btn block lg live-btn">{% include "core/_icon.html" with name="live" %} Open live studio</button>
+  </form>
+</div>
+{% endblock %}

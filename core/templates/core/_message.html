@@ -1,0 +1,47 @@
+{% load artibook %}{% if m.kind == "system" %}
+<div class="msg-row system" data-id="{{ m.id }}"><span>{{ m.body }}</span></div>
+{% else %}
+<div class="msg-row {% if m.sender == user %}me{% else %}them{% endif %}{% if m.unsent %} unsent{% endif %}" data-id="{{ m.id }}"
+     data-sender="{{ m.sender.username|default:'' }}" data-ts="{{ m.created|epoch_ms }}"
+     {% if m.sender == user and m.in_edit_window %}data-editable="1"{% endif %}>
+  <a class="avatar xs" href="{% if m.sender %}{% url 'profile' m.sender.username %}{% endif %}" title="{{ m.sender.username }}">{{ m.sender.username|first|upper }}</a>
+  <div class="bubble-wrap">
+    <div class="sender-name">{% if m.sender == user %}You{% else %}{{ m.sender.username }}{% endif %}</div>
+    <div class="bubble-line">
+    {% if m.unsent %}
+      <div class="bubble ghost-bubble">{% if m.sender == user %}You unsent a message{% else %}{{ m.sender.username }} unsent a message{% endif %}</div>
+    {% elif m.kind == "meeting" and m.meeting %}
+      <div class="bubble call-card {% if m.meeting.ended %}ended{% endif %}">
+        <div class="call-ico">{% include "core/_icon.html" with name="video" %}</div>
+        <div class="grow">
+          <div class="strong">{% if m.meeting.ended %}Video call ended{% else %}Video call{% endif %}</div>
+          <div class="tiny muted">{{ m.sender.username }} {{ m.body }} · {{ m.meeting.code }}</div>
+        </div>
+        {% if not m.meeting.ended %}<a class="btn sm" href="{{ m.meeting.get_absolute_url }}">Join</a>{% endif %}
+      </div>
+    {% elif m.kind == "project" and m.project %}
+      <div class="bubble-stack">
+      <a class="bubble project-share {{ m.project.category }}" href="{{ m.project.get_absolute_url }}">
+        <span class="ps-top"><i class="emo">{{ m.project.category|cat_emoji }}</i> Shared a project</span>
+        <span class="strong">{{ m.project.title }}</span>
+        <span class="small">{{ m.project.summary }}</span>
+        <span class="ps-bar"><span style="width: {{ m.project.progress }}%"></span></span>
+        <span class="tiny">{{ m.project.get_stage_display }} · {{ m.project.progress }}% of plan done</span>
+      </a>
+      {% if m.body %}<div class="bubble">{{ m.body|linebreaksbr|urlize }}</div>{% endif %}
+      </div>
+    {% else %}
+      <div class="bubble"><span class="bubble-text">{{ m.body|linebreaksbr|urlize }}</span></div>
+    {% endif %}
+    {% if m.sender != user or not m.unsent %}
+      <button type="button" class="msg-more" aria-label="Message options" title="More">{% include "core/_icon.html" with name="dots" %}</button>
+    {% endif %}
+    </div>
+    <div class="msg-meta">
+      {% if m.edited and not m.unsent %}<span class="edited-tag">Edited</span>{% endif %}
+      <span class="msg-time" title="{{ m.created }}">{{ m.created|time:"H:i" }}</span>
+      {% if m.sender == user and not m.unsent %}<span class="ticks" data-state="sent" aria-label="Sent" title="Sent"><svg viewBox="0 0 22 12" aria-hidden="true"><path class="t1" d="M1 6.5 4.5 10 11 2"/><path class="t2" d="M9 10 15.5 2.5M7.5 8.5 9 10"/></svg></span>{% endif %}
+    </div>
+  </div>
+</div>
+{% endif %}

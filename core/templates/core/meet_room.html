@@ -1,0 +1,113 @@
+{% load static artibook %}<!DOCTYPE html>
+<html lang="en" class="text-{{ prefs.text_size|default:'normal' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0d17">
+  <title>{{ meeting.title|default:"Meeting" }} · Artibook</title>
+  <link rel="stylesheet" href="{% vstatic 'core/style.css' %}">
+</head>
+<body class="meet-body accent-{{ prefs.accent }}{% if prefs.reduce_motion %} reduce-motion{% endif %}">
+<div id="meet" data-code="{{ meeting.code }}" data-host="{{ is_host|yesno:'1,0' }}" data-me="{{ user.username }}"
+     data-ended="{{ meeting.ended|yesno:'1,0' }}" data-link="{{ link }}"
+     data-join-muted="{{ prefs.meet_join_muted|yesno:'1,0' }}" data-join-cam-off="{{ prefs.meet_join_camera_off|yesno:'1,0' }}"
+     data-hd="{{ prefs.meet_hd_video|yesno:'1,0' }}" data-noise="{{ prefs.meet_noise_suppression|yesno:'1,0' }}"
+     data-sound="{{ prefs.meet_join_sound|yesno:'1,0' }}"
+     class="{% if not prefs.meet_mirror_video %}no-mirror{% endif %}{% if not prefs.meet_show_names %} hide-names{% endif %}">
+  {% csrf_token %}
+
+  <!-- ===== lobby (before joining) ===== -->
+  <section class="lobby" id="lobby" {% if meeting.ended %}hidden{% endif %}>
+    <a class="lobby-back icon-btn" href="{% if meeting.conversation %}{{ meeting.conversation.get_absolute_url }}{% else %}{% url 'meet_home' %}{% endif %}" aria-label="Back">{% include "core/_icon.html" with name="back" %}</a>
+    <div class="lobby-preview">
+      <div class="tile-video self" id="lobby-tile">
+        <video id="lobby-video" autoplay playsinline muted></video>
+        <div class="tile-avatar"><span>{{ user.username|first|upper }}</span></div>
+        <div class="lobby-msg" id="lobby-msg">Starting your camera…</div>
+        <div class="lobby-controls">
+          <button class="round-btn" id="lobby-mic" type="button" aria-label="Turn microphone off" aria-pressed="false">
+            <span class="when-on">{% include "core/_icon.html" with name="mic" %}</span><span class="when-off">{% include "core/_icon.html" with name="mic-off" %}</span></button>
+          <button class="round-btn" id="lobby-cam" type="button" aria-label="Turn camera off" aria-pressed="false">
+            <span class="when-on">{% include "core/_icon.html" with name="camera" %}</span><span class="when-off">{% include "core/_icon.html" with name="camera-off" %}</span></button>
+        </div>
+      </div>
+    </div>
+    <div class="lobby-side">
+      <div class="eyebrow meet-eyebrow">{% include "core/_icon.html" with name="video" cls="mini" %} Meeting</div>
+      <h1>{{ meeting.title|default:"Ready to join?" }}</h1>
+      <p class="muted" id="lobby-count">{% if in_call %}{{ in_call }} {{ in_call|pluralize:"person is,people are" }} in this call{% else %}No one else is here yet{% endif %}</p>
+      <button class="btn lg join-btn" id="join-btn" type="button">Join now</button>
+      <div class="share-link">
+        <span class="muted tiny">Invite people with this link</span>
+        <div class="link-box"><input type="text" readonly value="{{ link }}" id="link-input" aria-label="Meeting link"><button type="button" class="icon-btn" data-copy-link title="Copy link" aria-label="Copy link">{% include "core/_icon.html" with name="copy" %}</button></div>
+        <span class="muted tiny">Code: <b>{{ meeting.code }}</b> · Hosted by {{ meeting.host.username }}</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== call ===== -->
+  <section class="call" id="call" hidden>
+    <header class="call-top">
+      <div class="call-title"><span class="rec-dot"></span><span class="strong">{{ meeting.title|default:"Meeting" }}</span><span class="muted tiny" id="call-timer">00:00</span></div>
+      <button type="button" class="chip-btn" data-copy-link>{% include "core/_icon.html" with name="link" cls="mini" %} <span>{{ meeting.code }}</span></button>
+    </header>
+
+    <div class="call-main">
+      <div class="grid-videos" id="grid" data-count="1">
+        <div class="tile-video self" id="tile-me">
+          <video id="me-video" autoplay playsinline muted></video>
+          <div class="tile-avatar"><span>{{ user.username|first|upper }}</span></div>
+          <div class="tile-name"><span class="mic-off-ico" hidden>{% include "core/_icon.html" with name="mic-off" %}</span>You</div>
+          <div class="tile-hand" hidden>✋</div>
+        </div>
+      </div>
+
+      <aside class="side-panel" id="panel" hidden>
+        <div class="panel-tabs">
+          <button type="button" data-tab="chat" class="active">Chat</button>
+          <button type="button" data-tab="people">People <span id="people-count">1</span></button>
+          <button type="button" class="icon-btn" id="panel-close" aria-label="Close panel">✕</button>
+        </div>
+        <div class="panel-body" data-pane="chat">
+          <div class="chat-list" id="meet-chat"><div class="chat-msg system">Messages are visible to everyone in the call.</div></div>
+          <form class="chat-form" id="meet-chat-form"><input type="text" id="meet-chat-input" maxlength="500" placeholder="Send a message" autocomplete="off" required><button class="text-btn">Send</button></form>
+        </div>
+        <div class="panel-body" data-pane="people" hidden>
+          <div class="people-list" id="people-list"></div>
+          <button type="button" class="btn block ghost" data-copy-link>{% include "core/_icon.html" with name="copy" %} Copy invite link</button>
+        </div>
+      </aside>
+    </div>
+
+    <footer class="call-bar">
+      <button class="round-btn" id="btn-mic" type="button" aria-label="Turn microphone off" aria-pressed="false" title="Microphone">
+        <span class="when-on">{% include "core/_icon.html" with name="mic" %}</span><span class="when-off">{% include "core/_icon.html" with name="mic-off" %}</span></button>
+      <button class="round-btn" id="btn-cam" type="button" aria-label="Turn camera off" aria-pressed="false" title="Camera">
+        <span class="when-on">{% include "core/_icon.html" with name="camera" %}</span><span class="when-off">{% include "core/_icon.html" with name="camera-off" %}</span></button>
+      <button class="round-btn" id="btn-share" type="button" aria-label="Share your screen" aria-pressed="false" title="Share screen">{% include "core/_icon.html" with name="screen" %}</button>
+      <button class="round-btn" id="btn-hand" type="button" aria-label="Raise hand" aria-pressed="false" title="Raise hand">{% include "core/_icon.html" with name="hand" %}</button>
+      <button class="round-btn" id="btn-chat" type="button" aria-label="Chat" title="Chat">{% include "core/_icon.html" with name="chat" %}<i class="badge-dot" id="chat-dot" hidden></i></button>
+      <button class="round-btn" id="btn-people" type="button" aria-label="People" title="People">{% include "core/_icon.html" with name="users" %}</button>
+      <button class="leave-btn" id="btn-leave" type="button" aria-label="Leave call" title="Leave call">{% include "core/_icon.html" with name="phone-off" %}</button>
+      {% if is_host %}<button class="end-all-btn" id="btn-end" type="button" title="End the meeting for everyone">End for all</button>{% endif %}
+    </footer>
+  </section>
+
+  <!-- ===== after ===== -->
+  <section class="after" id="after" {% if not meeting.ended %}hidden{% endif %}>
+    <div class="state-box">
+      <div class="big-ico">{% include "core/_icon.html" with name="video" %}</div>
+      <h2 id="after-title">{% if meeting.ended %}This meeting has ended{% else %}You left the meeting{% endif %}</h2>
+      <p class="muted" id="after-text">{% if meeting.ended %}The host ended this meeting.{% else %}Want to go back in?{% endif %}</p>
+      <div class="row gap center">
+        <button class="btn" id="rejoin" type="button" {% if meeting.ended %}hidden{% endif %}>Rejoin</button>
+        <a class="btn ghost" href="{% if meeting.conversation %}{{ meeting.conversation.get_absolute_url }}{% else %}{% url 'meet_home' %}{% endif %}">Back to Artibook</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="toast" id="toast" hidden></div>
+</div>
+<script src="{% vstatic 'core/meet.js' %}"></script>
+</body>
+</html>

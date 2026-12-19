@@ -1,0 +1,91 @@
+{% extends "core/base.html" %}
+{% load static artibook %}
+{% block title %}{{ stream.title }}{% endblock %}
+{% block main_class %}live-page{% endblock %}
+{% block content %}
+<div class="live-layout" id="live"
+     data-stream="{{ stream.pk }}" data-host="{{ is_host|yesno:'1,0' }}"
+     data-ended="{{ stream.ended|yesno:'1,0' }}" data-me="{{ user.username }}">
+  {% csrf_token %}
+
+  <section class="stage-wrap">
+    <div class="stage {{ stream.category }}" id="stage">
+      <video id="video" playsinline autoplay {% if is_host %}muted{% endif %}></video>
+
+      <!-- overlays -->
+      <div class="stage-top">
+        <a class="host-chip" href="{% url 'profile' stream.host.username %}">
+          <span class="ring sm {{ stream.category }}"><span class="ring-face">{{ stream.host.username|first|upper }}</span></span>
+          <span><span class="strong">{{ stream.host.username }}</span><span class="host-title">{{ stream.title }}</span></span>
+        </a>
+        <span class="grow"></span>
+        <span class="live-badge" id="live-badge" {% if stream.ended %}hidden{% endif %}><span class="live-dot"></span>LIVE</span>
+        <span class="watch-count" title="Watching now">{% include "core/_icon.html" with name="eye" %}<b id="watching">0</b></span>
+        <button class="icon-btn on-video" id="fullscreen" type="button" aria-label="Full screen">{% include "core/_icon.html" with name="expand" %}</button>
+      </div>
+
+      <div class="stage-state" id="state">
+        {% if stream.ended %}
+          <div class="state-box"><h2>This live has ended</h2><p class="muted">Thanks for watching.</p>
+            <a class="btn" href="{% url 'live_list' %}">See who's live</a></div>
+        {% elif is_host %}
+          <div class="state-box" id="host-pick">
+            <h2>Ready to go live?</h2>
+            <p class="muted">Choose what to share. Your browser will ask for permission.</p>
+            <div class="row gap center">
+              <button class="btn lg" id="use-camera" type="button">{% include "core/_icon.html" with name="camera" %} Camera</button>
+              <button class="btn lg ghost" id="use-screen" type="button">{% include "core/_icon.html" with name="screen" %} Screen</button>
+            </div>
+            <p class="err small" id="media-error" hidden></p>
+          </div>
+        {% else %}
+          <div class="state-box" id="viewer-wait"><div class="spinner"></div><p>Connecting to {{ stream.host.username }}'s live…</p></div>
+        {% endif %}
+      </div>
+
+      <button class="unmute" id="unmute" type="button" hidden>🔊 Tap to unmute</button>
+      <div class="floating-sparks" id="sparks" aria-hidden="true"></div>
+    </div>
+
+    {% if is_host and not stream.ended %}
+    <div class="studio-bar" id="studio-bar" hidden>
+      <button class="round-btn" id="toggle-mic" type="button" aria-label="Mute microphone" aria-pressed="false">
+        <span class="when-on">{% include "core/_icon.html" with name="mic" %}</span><span class="when-off">{% include "core/_icon.html" with name="mic-off" %}</span></button>
+      <button class="round-btn" id="toggle-cam" type="button" aria-label="Turn camera off" aria-pressed="false">
+        <span class="when-on">{% include "core/_icon.html" with name="camera" %}</span><span class="when-off">{% include "core/_icon.html" with name="camera-off" %}</span></button>
+      <button class="round-btn" id="switch-source" type="button" aria-label="Switch between camera and screen">{% include "core/_icon.html" with name="screen" %}</button>
+      <form method="post" action="{% url 'live_end' stream.pk %}" onsubmit="return confirm('End your live for everyone?')">{% csrf_token %}
+        <button class="end-btn" type="submit">End live</button>
+      </form>
+    </div>
+    {% endif %}
+
+    <div class="live-about card">
+      <div class="row gap">
+        <span class="pill {{ stream.category }}">{{ stream.get_category_display }}</span>
+        {% if show_project %}<a href="{{ stream.project.get_absolute_url }}" class="small">Project: {{ stream.project.title }}</a>{% endif %}
+        <span class="muted tiny push">started {{ stream.started|timesince }} ago</span>
+      </div>
+      <h1>{{ stream.title }}</h1>
+    </div>
+  </section>
+
+  <aside class="chat">
+    <div class="chat-head"><span class="strong">Live chat</span>
+      {% if not is_host and not stream.ended %}<button class="icon-btn inspire" id="send-spark" type="button" title="Send a spark">{% include "core/_icon.html" with name="spark" %}</button>{% endif %}
+    </div>
+    <div class="chat-list" id="chat-list">
+      {% for c in comments %}<div class="chat-msg"><b>{{ c.author.username }}</b> {{ c.body }}</div>{% endfor %}
+      <div class="chat-msg system" id="chat-empty" {% if comments %}hidden{% endif %}>Say hi 👋</div>
+    </div>
+    {% if not stream.ended %}
+    <form class="chat-form" id="chat-form">
+      <input type="text" id="chat-input" maxlength="300" placeholder="Add a comment..." autocomplete="off" required>
+      <button class="text-btn">Send</button>
+    </form>
+    {% endif %}
+  </aside>
+</div>
+<script id="last-chat" type="application/json">{% if comments %}{% with last=comments|last %}{{ last.id }}{% endwith %}{% else %}0{% endif %}</script>
+<script src="{% vstatic 'core/live.js' %}"></script>
+{% endblock %}

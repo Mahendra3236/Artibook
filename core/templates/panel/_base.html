@@ -1,0 +1,23 @@
+{% extends "core/base.html" %}
+{% block main_class %}panel-page{% endblock %}
+{% block content %}
+<div class="panel">
+  <nav class="panel-nav" aria-label="Admin">
+    <a class="panel-brand" href="{% url 'panel_me' %}" title="My admin profile">
+      <span class="panel-shield">{{ user.username|first|upper }}</span>
+      <div><div class="strong">{{ user.get_full_name|default:user.username }}</div><div class="muted tiny">{% if user.is_superuser %}Superuser{% else %}Administrator{% endif %} · @{{ user.username }}</div></div>
+    </a>
+    <a class="panel-link {% if section == 'dashboard' %}active{% endif %}" href="{% url 'panel' %}">{% include "core/_icon.html" with name="grid" %}<span>Dashboard</span></a>
+    <a class="panel-link {% if section == 'activity' %}active{% endif %}" href="{% url 'panel_activity' %}">{% include "core/_icon.html" with name="spark" %}<span>Activity</span><i class="live-pip" title="Updates live"></i></a>
+    <a class="panel-link {% if section == 'users' %}active{% endif %}" href="{% url 'panel_users' %}">{% include "core/_icon.html" with name="users" %}<span>App users</span></a>
+    <a class="panel-link {% if section == 'admins' %}active{% endif %}" href="{% url 'panel_admins' %}">{% include "core/_icon.html" with name="shield" %}<span>Administrators</span></a>
+    <div class="panel-sep"></div>
+    <a class="panel-link {% if section == 'me' %}active{% endif %}" href="{% url 'panel_me' %}">{% include "core/_icon.html" with name="people" %}<span>My admin profile</span></a>
+    <a class="panel-link" href="{% url 'admin:index' %}">{% include "core/_icon.html" with name="folder" %}<span>Database (advanced)</span></a>
+    <a class="panel-link logout-link" href="{% url 'logout' %}">{% include "core/_icon.html" with name="logout" %}<span>Log out</span></a>
+  </nav>
+  <section class="panel-body">
+    {% block panel %}{% endblock %}
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,75 @@
+{% extends "panel/_base.html" %}
+{% block title %}Admin dashboard{% endblock %}
+{% block panel %}
+<header class="panel-head">
+  <div><div class="eyebrow admin-eyebrow">{% include "core/_icon.html" with name="shield" cls="mini" %} Admin</div>
+    <h1>Good to see you, {{ user.first_name|default:user.username }}</h1>
+    <p class="muted">Here's what's happening on Artibook right now.</p></div>
+  <a class="btn ghost" href="{% url 'panel_users' %}">{% include "core/_icon.html" with name="users" %} Manage users</a>
+</header>
+
+<div class="stat-grid">
+  {% for s in stats %}
+  <{% if s.href %}a href="{% url s.href %}"{% else %}div{% endif %} class="stat-tile" style="--d:{{ forloop.counter }}">
+    <span class="stat-ico">{% include "core/_icon.html" with name=s.icon %}</span>
+    <span class="stat-label">{{ s.label }}</span>
+    <span class="stat-value">{{ s.value }}</span>
+    {% if s.delta is not None %}<span class="stat-delta {% if s.delta %}up{% endif %}">{% if s.delta %}+{{ s.delta }}{% else %}No change{% endif %} <span class="muted">this week</span></span>
+    {% elif s.note %}<span class="stat-delta"><span class="muted">{{ s.note }}</span></span>{% endif %}
+  </{% if s.href %}a{% else %}div{% endif %}>
+  {% endfor %}
+</div>
+
+<div class="chart-row">
+  {% for c in charts %}
+  <figure class="mini-chart card" style="--d:{{ forloop.counter }}">
+    <figcaption><span class="strong">{{ c.title }}</span><span class="muted tiny">last 14 days · {{ c.total }} total</span></figcaption>
+    <div class="bars" role="img" aria-label="{{ c.title }} per day for the last 14 days, {{ c.total }} in total">
+      {% for r in c.rows %}
+      <div class="bar-col" tabindex="0" data-tip="{{ r.date|date:'D j M' }} · {{ r.n }}">
+        <span class="bar {% if not r.n %}zero{% endif %}" style="--h: {{ r.pct }}%; --i:{{ forloop.counter }}"></span>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="bar-axis"><span>{{ c.rows.0.date|date:"j M" }}</span><span>Today</span></div>
+    <details class="table-view"><summary>Show as table</summary>
+      <table><thead><tr><th>Day</th><th>{{ c.title }}</th></tr></thead><tbody>
+        {% for r in c.rows %}<tr><td>{{ r.date|date:"D j M" }}</td><td>{{ r.n }}</td></tr>{% endfor %}
+      </tbody></table>
+    </details>
+  </figure>
+  {% endfor %}
+</div>
+
+<div class="panel-cols">
+  <div class="card">
+    <div class="card-head"><h2>Live activity</h2><a class="small" href="{% url 'panel_activity' %}">See everything</a></div>
+    <ul class="act-list" id="act-list" data-last="{{ last_id }}" data-live="1">
+      {% for a in activity %}{% include "panel/_entry.html" %}{% empty %}<li class="muted">Nothing yet.</li>{% endfor %}
+    </ul>
+  </div>
+  <div class="side-stack">
+    <div class="card">
+      <div class="card-head"><h2>Newest builders</h2></div>
+      {% for u in newest %}
+      <a class="person-row" href="{% url 'panel_user' u.pk %}">
+        <span class="avatar sm">{{ u.username|first|upper }}</span>
+        <span class="grow"><span class="strong">{{ u.username }}</span><span class="muted tiny" style="display:block">joined {{ u.date_joined|timesince }} ago</span></span>
+        {% include "core/_icon.html" with name="chevron" cls="chev" %}
+      </a>
+      {% endfor %}
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Top creators</h2></div>
+      {% for u in top %}
+      <a class="person-row" href="{% url 'panel_user' u.pk %}">
+        <span class="rank">{{ forloop.counter }}</span>
+        <span class="grow strong">{{ u.username }}</span>
+        <span class="muted tiny">{{ u.n }} post{{ u.n|pluralize }} · {{ u.p }} project{{ u.p|pluralize }}</span>
+      </a>
+      {% empty %}<p class="muted small">No posts or projects yet.</p>{% endfor %}
+    </div>
+  </div>
+</div>
+{% include "panel/_live.html" %}
+{% endblock %}

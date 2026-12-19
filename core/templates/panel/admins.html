@@ -1,0 +1,38 @@
+{% extends "panel/_base.html" %}
+{% block title %}Administrators · Admin{% endblock %}
+{% block panel %}
+<header class="panel-head"><div><h1>Administrators</h1>
+  <p class="muted">Admin accounts are separate from app users. {% if not user.is_superuser %}Only a superuser can add or change admins.{% endif %}</p></div></header>
+<div class="panel-cols">
+  <div class="card">
+    {% for a in admins %}
+    <div class="person-row admin-row">
+      <span class="admin-avatar sm">{{ a.username|first|upper }}</span>
+      <span class="grow"><span class="strong">{{ a.get_full_name|default:a.username }}{% if a == user %} (you){% endif %}</span>
+        <span class="muted tiny" style="display:block">@{{ a.username }}{% if a.email %} · {{ a.email }}{% endif %} · last login {{ a.last_login|date:"M j"|default:"never" }}</span></span>
+      {% if a.is_superuser %}<span class="pill admin-pill">Superuser</span>{% else %}<span class="pill neutral">Admin</span>{% endif %}
+      {% if not a.is_active %}<span class="pill bad-pill">Deactivated</span>{% endif %}
+      {% if user.is_superuser and a != user %}
+      <form method="post" action="{% url 'panel_toggle_staff' a.pk %}" onsubmit="return confirm('Remove admin rights from {{ a.username }}? They become a normal app user.')">{% csrf_token %}
+        <button class="btn sm ghost">Make normal user</button></form>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  {% if form %}
+  <form method="post" class="card settings-form">{% csrf_token %}
+    <h2>Add an administrator</h2>
+    <p class="muted small">Creates a new admin-only account. It won't appear in the app.</p>
+    {% for field in form %}
+      {% if field.widget_type == "checkbox" %}
+      <label class="switch-row"><span class="grow strong">{{ field.label }}</span>{{ field }}<span class="switch" aria-hidden="true"></span></label>
+      {% else %}
+      <div class="field-row"><label class="strong" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}
+        {% for e in field.errors %}<div class="err small">{{ e }}</div>{% endfor %}</div>
+      {% endif %}
+    {% endfor %}
+    <div class="settings-save"><button class="btn">Create administrator</button></div>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}

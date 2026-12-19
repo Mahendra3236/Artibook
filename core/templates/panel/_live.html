@@ -1,0 +1,22 @@
+<script>
+  // keep the activity list up to date without reloading
+  (function () {
+    var list = document.getElementById('act-list');
+    if (!list || list.dataset.live !== '1') return;
+    var last = Number(list.dataset.last) || 0;
+    setInterval(function () {
+      if (document.hidden) return;
+      fetch('{% url "panel_feed" %}?after=' + last, { credentials: 'same-origin' })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (!d.count) return;
+          var tmp = document.createElement('ul'); tmp.innerHTML = d.html;
+          Array.from(tmp.children).reverse().forEach(function (li) {
+            if (list.querySelector('[data-id="' + li.dataset.id + '"]')) return;
+            li.classList.add('new'); list.prepend(li);
+          });
+          last = d.last;
+        }).catch(function () {});
+    }, 5000);
+  })();
+</script>

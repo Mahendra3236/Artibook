@@ -1,0 +1,19 @@
+{% extends "core/base.html" %}
+{% block title %}{% if creating %}New project{% else %}Edit {{ project.title }}{% endif %}{% endblock %}
+{% block content %}
+<div class="narrow card">
+  <h1>{% if creating %}Save a new project{% else %}Edit project{% endif %}</h1>
+  <form method="post" class="form">{% csrf_token %}
+    {{ form.as_div }}
+    <div class="row gap">
+      <button class="btn">{% if creating %}Create project{% else %}Save changes{% endif %}</button>
+      <a class="btn ghost" href="{% if project %}{{ project.get_absolute_url }}{% else %}{% url 'project_list' %}{% endif %}">Cancel</a>
+    </div>
+  </form>
+  {% if project %}
+  <form method="post" action="{% url 'project_delete' project.pk %}" class="danger-zone" onsubmit="return confirm('Delete this project and its whole plan?')">{% csrf_token %}
+    <button class="link danger">Delete this project</button>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}

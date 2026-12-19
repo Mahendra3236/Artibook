@@ -1,0 +1,40 @@
+{% extends "core/base.html" %}
+{% block title %}New chat{% endblock %}
+{% block content %}
+<div class="narrow">
+  <div class="page-head"><a class="icon-btn" href="{% url 'inbox' %}" aria-label="Back">{% include "core/_icon.html" with name="back" %}</a>
+    <h1 class="grow">New chat</h1></div>
+
+  <form method="get" class="row gap search-row"><input type="search" name="q" value="{{ q }}" placeholder="Search people" aria-label="Search people"><button class="btn ghost">Search</button></form>
+
+  <form method="post" class="card" id="new-chat">{% csrf_token %}
+    <p class="muted small">Pick one person for a private chat, or several to make a group.</p>
+    <div class="pick-list">
+      {% for u in people %}
+      <label class="pick" style="--d:{{ forloop.counter }}">
+        <input type="checkbox" name="members" value="{{ u.username }}">
+        <span class="avatar sm">{{ u.username|first|upper }}</span>
+        <span class="grow"><span class="strong">{{ u.username }}</span>
+          <span class="muted tiny" style="display:block">{{ u.get_full_name }}{% if u.id in friends %} · Friend{% endif %}</span></span>
+        <span class="tick" aria-hidden="true">✓</span>
+      </label>
+      {% empty %}<p class="muted">Nobody found.</p>{% endfor %}
+    </div>
+    <div class="group-name" id="group-name" hidden>
+      <label class="label" for="title">Group name <span class="muted">(optional)</span></label>
+      <input type="text" name="title" id="title" maxlength="80" placeholder="e.g. FarmLink founders">
+    </div>
+    <button class="btn block lg" id="start-btn" disabled>Choose people</button>
+  </form>
+</div>
+<script>
+  var boxes = document.querySelectorAll('#new-chat input[name=members]'), btn = document.getElementById('start-btn'), gn = document.getElementById('group-name');
+  function upd() {
+    var n = Array.from(boxes).filter(function (b) { return b.checked; }).length;
+    btn.disabled = n === 0;
+    btn.textContent = n === 0 ? 'Choose people' : n === 1 ? 'Start chat' : 'Create group with ' + n + ' people';
+    gn.hidden = n < 2;
+  }
+  boxes.forEach(function (b) { b.addEventListener('change', upd); });
+</script>
+{% endblock %}

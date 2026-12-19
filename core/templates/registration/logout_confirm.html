@@ -1,0 +1,14 @@
+{% extends "registration/auth_base.html" %}
+{% block title %}Log out{% endblock %}
+{% block showcase_title %}Great work<br><span class="shine">today, builder.</span>{% endblock %}
+{% block showcase_text %}Your projects and plans are saved. They'll be right here when you come back.{% endblock %}
+{% block card %}
+<div class="avatar-ring" style="--i:0"><span>{{ user.username|first|upper }}</span></div>
+<h2>Log out of Artibook?</h2>
+<p class="sub">You're signed in as <strong>{{ user.get_full_name|default:user.username }}</strong>.</p>
+
+<form method="post" action="{% url 'logout' %}" data-loading>{% csrf_token %}
+  <button type="submit" class="submit danger" style="--i:2"><span>Yes, log me out</span></button>
+</form>
+<a class="ghost-btn" href="{% url 'feed' %}" style="--i:3">Stay logged in</a>
+{% endblock %}

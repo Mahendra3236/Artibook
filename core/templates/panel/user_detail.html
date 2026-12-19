@@ -1,0 +1,89 @@
+{% extends "panel/_base.html" %}
+{% block title %}{{ person.username }} · Admin{% endblock %}
+{% block panel %}
+<a class="text-btn back-link" href="{% url 'panel_users' %}">← All users</a>
+
+<div class="card user-hero">
+  <span class="avatar xl">{{ person.username|first|upper }}</span>
+  <div class="grow">
+    <h1>{{ person.get_full_name|default:person.username }}</h1>
+    <div class="muted">@{{ person.username }}{% if person.email %} · {{ person.email }}{% endif %}</div>
+    <div class="hero-badges">
+      {% if online %}<span class="pill business">● Online now</span>{% elif person.profile.last_active %}<span class="pill neutral">Active {{ person.profile.last_active|timesince }} ago</span>{% endif %}
+      {% if person.is_superuser %}<span class="pill admin-pill">Superuser</span>{% elif person.is_staff %}<span class="pill admin-pill">Admin</span>{% endif %}
+      {% if not person.is_active %}<span class="pill bad-pill">Deactivated</span>{% endif %}
+      <span class="pill neutral">Joined {{ person.date_joined|date:"M j, Y" }}</span>
+      {% if person.last_login %}<span class="pill neutral">Last login {{ person.last_login|date:"M j, H:i" }}</span>{% endif %}
+    </div>
+    {% if person.profile.headline %}<p class="muted small">{{ person.profile.headline }}</p>{% endif %}
+  </div>
+  <a class="btn ghost" href="{% url 'profile' person.username %}">View profile</a>
+</div>
+
+<div class="count-grid">
+  {% for label, n in counts.items %}<div class="count-tile" style="--d:{{ forloop.counter }}"><span class="stat-value">{{ n }}</span><span class="muted small">{{ label }}</span></div>{% endfor %}
+</div>
+
+<div class="panel-cols">
+  <div class="card">
+    <div class="card-head"><h2>Their activity</h2></div>
+    <ul class="act-list">{% for a in activity %}{% include "panel/_entry.html" %}{% empty %}<li class="muted">No activity recorded.</li>{% endfor %}</ul>
+  </div>
+  <div class="side-stack">
+    <div class="card">
+      <div class="card-head"><h2>Posts</h2><span class="muted tiny">admins can remove posts</span></div>
+      {% for p in posts %}
+      <div class="mod-row">
+        <span class="pill {{ p.category }}">{{ p.get_category_display }}</span>
+        <span class="grow small">{% if p.body %}{{ p.body|truncatechars:70 }}{% elif p.media_type == "video" %}🎬 Video{% else %}📷 Photo{% endif %}</span>
+        <form method="post" action="{% url 'panel_delete_post' p.pk %}" onsubmit="return confirm('Remove this post permanently?')">{% csrf_token %}
+          <button class="icon-btn danger" title="Remove post" aria-label="Remove post">{% include "core/_icon.html" with name="block" %}</button></form>
+      </div>
+      {% empty %}<p class="muted small">No posts.</p>{% endfor %}
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Projects</h2></div>
+      {% for p in projects %}<a class="mod-row" href="{{ p.get_absolute_url }}"><span class="pill {{ p.category }}">{{ p.get_category_display }}</span><span class="grow small">{{ p.title }}</span><span class="muted tiny">{{ p.get_visibility_display }}</span></a>
+      {% empty %}<p class="muted small">No projects.</p>{% endfor %}
+    </div>
+  </div>
+</div>
+
+{% if person != user %}
+<div class="card admin-actions">
+  <h2>Account controls</h2>
+  <div class="control-row">
+    <div class="grow"><div class="strong">{% if person.is_active %}Deactivate account{% else %}Reactivate account{% endif %}</div>
+      <div class="muted small">{% if person.is_active %}They can't log in until you reactivate them. Nothing is deleted.{% else %}Let them log in again.{% endif %}</div></div>
+    <form method="post" action="{% url 'panel_toggle_active' person.pk %}">{% csrf_token %}<button class="btn ghost">{% if person.is_active %}Deactivate{% else %}Reactivate{% endif %}</button></form>
+  </div>
+  {% if user.is_superuser %}
+  <div class="control-row">
+    <div class="grow"><div class="strong">{% if person.is_staff %}Remove admin rights{% else %}Make admin{% endif %}</div>
+      <div class="muted small">Admins can open this panel, see activity and manage users.</div></div>
+    <form method="post" action="{% url 'panel_toggle_staff' person.pk %}">{% csrf_token %}<button class="btn ghost">{% if person.is_staff %}Remove admin{% else %}Make admin{% endif %}</button></form>
+  </div>
+  {% endif %}
+</div>
+
+<div class="card danger-card delete-zone">
+  <h2>Remove user permanently</h2>
+  <p class="muted small">This deletes <b>{{ person.username }}</b>'s account and everything they created: {{ counts.Posts }} post{{ counts.Posts|pluralize }} (with photos and videos), {{ counts.Projects }} project{{ counts.Projects|pluralize }}, comments and messages. <b>It can't be undone.</b> To just stop them logging in, use Deactivate instead.</p>
+  <form method="post" action="{% url 'panel_delete_user' person.pk %}" class="delete-form" id="delete-form">{% csrf_token %}
+    <label class="field-row"><span class="strong">Reason <span class="muted">(optional, saved in the activity log)</span></span>
+      <input type="text" name="reason" maxlength="120" placeholder="e.g. spam account"></label>
+    <label class="field-row"><span class="strong">Type <code>{{ person.username }}</code> to confirm</span>
+      <input type="text" name="confirm_username" id="confirm-username" autocomplete="off" required data-expected="{{ person.username }}"></label>
+    <label class="field-row"><span class="strong">Your admin password</span>
+      <input type="password" name="password" autocomplete="current-password" required></label>
+    <button class="btn danger-btn" id="delete-btn" disabled>{% include "core/_icon.html" with name="block" %} Permanently remove {{ person.username }}</button>
+  </form>
+</div>
+<script>
+  (function () {
+    var inp = document.getElementById('confirm-username'), btn = document.getElementById('delete-btn');
+    inp.addEventListener('input', function () { btn.disabled = inp.value !== inp.dataset.expected; });
+  })();
+</script>
+{% endif %}
+{% endblock %}

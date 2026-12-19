@@ -1,0 +1,24 @@
+{% extends "panel/_base.html" %}
+{% block title %}Activity · Admin{% endblock %}
+{% block panel %}
+<header class="panel-head">
+  <div><h1>Activity</h1><p class="muted">Every update on Artibook, newest first.{% if live %} <span class="live-note"><i class="live-pip"></i> updating live.</span>{% endif %}
+    Message text is never shown here, only that a message was sent.</p></div>
+</header>
+<form class="filter-bar card" method="get">
+  <input type="search" name="q" value="{{ q }}" placeholder="Search by user or text" aria-label="Search activity">
+  <select name="kind" aria-label="Type of activity">
+    <option value="">All types</option>
+    {% for v, l in kinds %}<option value="{{ v }}" {% if kind == v %}selected{% endif %}>{{ l }}</option>{% endfor %}
+  </select>
+  <button class="btn">Filter</button>
+  {% if q or kind %}<a class="text-btn" href="{% url 'panel_activity' %}">Clear</a>{% endif %}
+</form>
+<div class="card">
+  <ul class="act-list" id="act-list" data-last="{{ last_id }}" data-live="{{ live|yesno:'1,0' }}">
+    {% for a in entries %}{% include "panel/_entry.html" %}{% empty %}<li class="muted">No activity matches.</li>{% endfor %}
+  </ul>
+  {% include "panel/_pager.html" %}
+</div>
+{% include "panel/_live.html" %}
+{% endblock %}

@@ -1,0 +1,3 @@
+# keep shell scripts with Linux line endings so they run on the server
+*.sh text eol=lf
+* text=auto

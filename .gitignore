@@ -1,0 +1,25 @@
+# --- never upload these ---
+# the real database: accounts, password hashes, chats
+db.sqlite3
+db.sqlite3-journal
+# photos and videos people uploaded
+media/
+# your local secret key
+.secret_key
+.env
+*.env
+
+# --- generated files ---
+staticfiles/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+
+# --- editor / OS clutter ---
+.vscode/settings.json
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

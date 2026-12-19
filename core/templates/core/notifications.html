@@ -1,0 +1,60 @@
+{% extends "core/base.html" %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+<div class="narrow">
+  <div class="page-head"><h1>Notifications</h1>
+    <a class="icon-btn" href="{% url 'settings_section' 'notifications' %}" title="Notification settings" aria-label="Notification settings">{% include "core/_icon.html" with name="settings" %}</a></div>
+  {% if muted_all %}<div class="card empty">You've turned off all notifications. <a href="{% url 'settings_section' 'notifications' %}">Change this in Settings</a>.</div>{% endif %}
+
+  {% if live %}
+  <div class="notif-group">Live now</div>
+  {% for s in live %}
+  <a class="notif card live-notif" href="{{ s.get_absolute_url }}">
+    <span class="ring sm live"><span class="ring-face">{{ s.host.username|first|upper }}</span></span>
+    <div class="grow"><span class="strong">{{ s.host.username }}</span> is live: “{{ s.title }}”
+      <div class="muted tiny">started {{ s.started|timesince }} ago</div></div>
+    <span class="live-badge"><span class="live-dot"></span>LIVE</span>
+  </a>
+  {% endfor %}
+  {% endif %}
+
+  {% if incoming %}
+  <div class="notif-group">Friend requests</div>
+  {% for f in incoming %}
+  <div class="notif card">
+    <a class="avatar" href="{% url 'profile' f.from_user.username %}">{{ f.from_user.username|first|upper }}</a>
+    <div class="grow"><a class="strong" href="{% url 'profile' f.from_user.username %}">{{ f.from_user.username }}</a> wants to be friends.
+      <div class="muted tiny">{{ f.created|timesince }} ago</div></div>
+    <form method="post" action="{% url 'friend_respond' f.pk 'accept' %}">{% csrf_token %}<button class="btn sm">Accept</button></form>
+    <form method="post" action="{% url 'friend_respond' f.pk 'decline' %}">{% csrf_token %}<button class="btn sm ghost">Decline</button></form>
+  </div>
+  {% endfor %}
+  {% endif %}
+
+  <div class="notif-group">Activity</div>
+  {% for c in comments %}
+  <a class="notif card {% if not last_seen or c.created.isoformat > last_seen %}new{% endif %}" href="{% url 'feed' %}#post-{{ c.post.pk }}">
+    <span class="avatar">{{ c.author.username|first|upper }}</span>
+    <div class="grow"><span class="strong">{{ c.author.username }}</span> commented: “{{ c.body|truncatechars:80 }}”
+      <div class="muted tiny">{{ c.created|timesince }} ago</div></div>
+    <span class="notif-ico">{% include "core/_icon.html" with name="comment" %}</span>
+  </a>
+  {% endfor %}
+  {% for p in inspired %}
+  <a class="notif card" href="{% url 'feed' %}#post-{{ p.pk }}">
+    <span class="notif-ico big {{ p.category }}">{% include "core/_icon.html" with name="spark" %}</span>
+    <div class="grow"><span class="strong">{{ p.n }} builder{{ p.n|pluralize }}</span> inspired by your {% if p.body %}post “{{ p.body|truncatechars:60 }}”{% elif p.media_type == "video" %}video{% else %}photo{% endif %}</div>
+  </a>
+  {% endfor %}
+  {% for f in accepted %}
+  <a class="notif card" href="{% url 'profile' f.to_user.username %}">
+    <span class="avatar">{{ f.to_user.username|first|upper }}</span>
+    <div class="grow"><span class="strong">{{ f.to_user.username }}</span> is your friend now.</div>
+    <span class="notif-ico">{% include "core/_icon.html" with name="people" %}</span>
+  </a>
+  {% endfor %}
+  {% if not comments and not inspired and not accepted %}
+  <div class="card empty">{% include "core/_icon.html" with name="bulb" cls="empty-ico" %}<p>No activity yet. Share an idea to get things going.</p></div>
+  {% endif %}
+</div>
+{% endblock %}

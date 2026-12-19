@@ -1,0 +1,54 @@
+{% extends "core/base.html" %}
+{% block title %}Live{% endblock %}
+{% block content %}
+<div class="section-hero live-hero">
+  <div>
+    <div class="eyebrow"><span class="live-dot"></span> Live</div>
+    <h1>Build in public, live.</h1>
+    <p class="muted">Stream your camera or screen while you work on a project. Friends watch and chat in real time.</p>
+  </div>
+  {% if mine and mine.is_live %}
+    <a class="btn lg live-btn" href="{{ mine.get_absolute_url }}">{% include "core/_icon.html" with name="live" %} Back to your live</a>
+  {% else %}
+    <a class="btn lg live-btn" href="{% url 'live_start' %}">{% include "core/_icon.html" with name="live" %} Go live</a>
+  {% endif %}
+</div>
+
+<h2 class="section-title">Live now <span class="count">{{ streams|length }}</span></h2>
+<div class="live-grid">
+  {% for s in streams %}
+  <a class="live-card {{ s.category }}" href="{{ s.get_absolute_url }}" style="--d:{{ forloop.counter }}">
+    <div class="live-thumb">
+      <span class="live-badge"><span class="live-dot"></span>LIVE</span>
+      <span class="ring {{ s.category }}"><span class="ring-face">{{ s.host.username|first|upper }}</span></span>
+      <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    </div>
+    <div class="live-info">
+      <div class="strong">{{ s.title }}</div>
+      <div class="muted small">{{ s.host.username }} · {{ s.get_category_display }}{% if s.project %} · {{ s.project.title }}{% endif %}</div>
+      <div class="muted tiny">started {{ s.started|timesince }} ago</div>
+    </div>
+  </a>
+  {% empty %}
+  <div class="card empty live-empty">
+    {% include "core/_icon.html" with name="live" cls="empty-ico" %}
+    <p>Nobody is live right now.<br>Be the first to share what you're building.</p>
+    <a class="btn" href="{% url 'live_start' %}">Go live</a>
+  </div>
+  {% endfor %}
+</div>
+
+{% if recent %}
+<h2 class="section-title">Recently ended</h2>
+<div class="recent-list">
+  {% for s in recent %}
+  <a class="notif card" href="{{ s.get_absolute_url }}">
+    <span class="avatar sm">{{ s.host.username|first|upper }}</span>
+    <div class="grow"><span class="strong">{{ s.title }}</span>
+      <div class="muted tiny">{{ s.host.username }} · {{ s.ended|timesince }} ago</div></div>
+    <span class="pill {{ s.category }}">{{ s.get_category_display }}</span>
+  </a>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

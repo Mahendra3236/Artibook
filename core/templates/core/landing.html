@@ -1,0 +1,21 @@
+{% extends "core/base.html" %}
+{% block title %}Welcome{% endblock %}
+{% block content %}
+<section class="hero">
+  <div>
+    <h1>Where ideas become projects.</h1>
+    <p class="lead">Artibook is the social network for builders. Save your projects, plan them step by step,
+      and share ideas, innovations and business insights with friends who build too.</p>
+    <div class="row gap">
+      <a class="btn lg" href="{% url 'signup' %}">Create your account</a>
+      <a class="btn ghost lg" href="{% url 'explore' %}">Explore projects</a>
+    </div>
+    <p class="muted small">{{ stats.users }} builders · {{ stats.projects }} public projects · {{ stats.posts }} ideas shared</p>
+  </div>
+  <div class="hero-cards">
+    <div class="card feature"><span class="pill idea">Idea</span><h3>Save every project</h3><p>Keep each idea in one place, private until you're ready to share it.</p></div>
+    <div class="card feature"><span class="pill innovation">Innovation</span><h3>Plan step by step</h3><p>Break a project into steps with due dates and watch progress grow.</p></div>
+    <div class="card feature"><span class="pill business">Business</span><h3>Share with friends</h3><p>Post to a feed that's only about ideas, innovation and business. No noise.</p></div>
+  </div>
+</section>
+{% endblock %}

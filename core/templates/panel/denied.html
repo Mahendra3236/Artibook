@@ -1,0 +1,10 @@
+{% extends "core/base.html" %}
+{% block title %}Admins only{% endblock %}
+{% block content %}
+<div class="narrow"><div class="card empty">
+  {% include "core/_icon.html" with name="shield" cls="empty-ico" %}
+  <h2>Admins only</h2>
+  <p>This area is for Artibook administrators.</p>
+  <a class="btn ghost" href="{% url 'feed' %}">Back to the feed</a>
+</div></div>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends "core/base.html" %}
+{% block title %}People{% endblock %}
+{% block content %}
+<div class="layout2">
+  <section>
+    <div class="page-head">
+      <h1>Find builders</h1>
+      <form method="get" class="row gap search"><input type="search" name="q" value="{{ q }}" placeholder="Name, username or headline"><button class="btn">Search</button></form>
+    </div>
+    {% for u in users %}
+    <div class="card row gap person-row">
+      <a class="avatar" href="{% url 'profile' u.username %}">{{ u.username|first|upper }}</a>
+      <div class="grow"><a class="strong" href="{% url 'profile' u.username %}">{{ u.get_full_name|default:u.username }}</a>
+        <div class="muted small">{{ u.profile.headline|default:"Builder" }}</div></div>
+      <a class="btn sm ghost" href="{% url 'profile' u.username %}">View</a>
+    </div>
+    {% empty %}<div class="card empty">Nobody found.</div>{% endfor %}
+  </section>
+  <aside>
+    <div class="card">
+      <h4>Friend requests</h4>
+      {% for f in incoming %}
+      <div class="row gap person-row">
+        <a class="strong grow" href="{% url 'profile' f.from_user.username %}">{{ f.from_user.get_full_name|default:f.from_user.username }}</a>
+        <form method="post" action="{% url 'friend_respond' f.pk 'accept' %}">{% csrf_token %}<button class="btn sm">Accept</button></form>
+        <form method="post" action="{% url 'friend_respond' f.pk 'decline' %}">{% csrf_token %}<button class="btn sm ghost">Decline</button></form>
+      </div>
+      {% empty %}<p class="muted small">No pending requests.</p>{% endfor %}
+    </div>
+    <div class="card">
+      <h4>Your friends</h4>
+      {% for fr in friends %}
+        <a class="side-link" href="{% url 'profile' fr.username %}">{{ fr.get_full_name|default:fr.username }}</a>
+      {% empty %}<p class="muted small">No friends yet. Send a request from someone's profile.</p>{% endfor %}
+    </div>
+  </aside>
+</div>
+{% endblock %}
