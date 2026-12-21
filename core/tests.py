@@ -1019,3 +1019,29 @@ class AndroidAppLinkTests(TestCase):
         self.assertEqual(d[0]["target"]["package_name"], "com.artibook.app")
         self.assertEqual(d[0]["target"]["sha256_cert_fingerprints"], ["AB:CD:EF", "12:34"])
         self.assertEqual(d[0]["relation"], ["delegate_permission/common.handle_all_urls"])
+
+
+class GetAppTests(TestCase):
+    def test_get_app_page_and_apk(self):
+        from django.contrib.staticfiles import finders
+        page = self.client.get("/app/")                                   # works for visitors, no login
+        self.assertEqual(page.status_code, 200)
+        self.assertContains(page, 'download="Artibook.apk"')
+        self.assertContains(page, "com.onrender.artibook.twa")
+        self.assertContains(page, "Add to Home Screen")
+        apk = finders.find("core/app/Artibook.apk")
+        self.assertTrue(apk)
+        data = open(apk, "rb").read()
+        self.assertEqual(data[:2], b"PK")                                 # an APK is a zip file
+        import hashlib
+        self.assertContains(page, hashlib.sha256(data).hexdigest())      # checksum shown matches the file
+        self.assertContains(self.client.get("/"), 'href="/app/"')
+
+    def test_apk_mime_type(self):
+        import mimetypes
+        self.assertEqual(mimetypes.guess_type("Artibook.apk")[0], "application/vnd.android.package-archive")
+
+    def test_admins_can_open_get_app(self):
+        admin = User.objects.create_superuser("adm3", "", "pw-test-123")
+        self.client.force_login(admin)
+        self.assertEqual(self.client.get("/app/").status_code, 200)

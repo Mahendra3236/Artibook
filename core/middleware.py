@@ -29,6 +29,7 @@ ADMIN_CAN_VIEW = [
     r"^/panel/", r"^/admin/", r"^/login/", r"^/logout/", r"^/static/", r"^/media/",
     r"^/manifest\.webmanifest$", r"^/sw\.js$", r"^/offline/$",   # the installable-app files
     r"^/\.well-known/",                                           # Android app link check
+    r"^/app/$",                                                   # the Get the app page
     r"^/u/[^/]+/$",                  # someone's profile (read-only for admins)
     r"^/u/[^/]+/github/",            # their GitHub section
     r"^/projects/\d+/$",             # a project page

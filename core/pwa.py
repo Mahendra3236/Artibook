@@ -112,3 +112,31 @@ def asset_links(request):
             "target": {"namespace": "android_app", "package_name": package, "sha256_cert_fingerprints": prints},
         }]
     return JsonResponse(data, safe=False)
+
+
+# ---------------------------------------------------------------- downloadable Android app
+
+APK_STATIC_PATH = "core/app/Artibook.apk"
+APP_VERSION = "1.0.0"
+_apk_info = None
+
+
+def apk_info():
+    """Size and SHA-256 checksum of the APK we offer (worked out once per server start)."""
+    global _apk_info
+    if _apk_info is None:
+        f = STATIC_DIR / "app" / "Artibook.apk"
+        if f.exists():
+            data = f.read_bytes()
+            _apk_info = {"size_mb": f"{len(data) / 1048576:.1f}", "sha256": hashlib.sha256(data).hexdigest()}
+        else:
+            _apk_info = {}
+    return _apk_info
+
+
+def get_app(request):
+    """/app/ — download the Android app, or install Artibook on iPhone and computers."""
+    return render(request, "pwa/get_app.html", {
+        "apk_url": static(APK_STATIC_PATH), "apk": apk_info(), "version": APP_VERSION,
+        "package": ANDROID_PACKAGE, "site": request.build_absolute_uri("/app/"),
+    })

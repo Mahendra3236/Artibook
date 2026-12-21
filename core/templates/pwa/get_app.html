@@ -1,0 +1,72 @@
+{% extends "core/base.html" %}
+{% load static %}
+{% block title %}Get the app{% endblock %}
+{% block content %}
+<div class="getapp">
+  <section class="getapp-hero card">
+    <img class="getapp-icon" src="{% static 'core/icons/icon-512.png' %}" alt="Artibook app icon">
+    <div class="grow">
+      <div class="eyebrow">{% include "core/_icon.html" with name="download" cls="mini" %} Get the app</div>
+      <h1>Artibook on your phone and computer</h1>
+      <p class="muted">The full Artibook in its own app: feed, projects, Messenger, video meetings and Live. Free, and always up to date.</p>
+    </div>
+  </section>
+
+  <div class="getapp-grid">
+    <!-- Android -->
+    <section class="card getapp-card" id="android" data-platform="android">
+      <div class="gp-head"><span class="gp-badge android">🤖</span><div><h2>Android</h2><span class="muted small">Phones and tablets, Android 7 or newer</span></div></div>
+      {% if apk %}
+      <a class="btn lg block apk-btn" href="{{ apk_url }}" download="Artibook.apk" type="application/vnd.android.package-archive">
+        {% include "core/_icon.html" with name="download" %} Download Artibook.apk</a>
+      <div class="muted tiny apk-meta">Version {{ version }} · {{ apk.size_mb }} MB · {{ package }}</div>
+      <ol class="install-steps">
+        <li>Tap <b>Download Artibook.apk</b>.</li>
+        <li>Open the downloaded file. If Android asks, allow <b>Install unknown apps</b> for your browser or file manager.</li>
+        <li>Tap <b>Install</b>, then <b>Open</b>. Artibook appears on your home screen.</li>
+      </ol>
+      <details class="checksum"><summary>Check the download is genuine</summary>
+        <p class="tiny muted">SHA-256 checksum of Artibook.apk:</p><code class="sha">{{ apk.sha256 }}</code>
+        <p class="tiny muted">Only download Artibook from this page. The app is signed by Artibook, so Android refuses fake updates.</p>
+      </details>
+      {% else %}
+      <p class="muted">The Android download isn't available right now.</p>
+      {% endif %}
+    </section>
+
+    <!-- iPhone -->
+    <section class="card getapp-card" id="ios" data-platform="ios">
+      <div class="gp-head"><span class="gp-badge ios"></span><div><h2>iPhone &amp; iPad</h2><span class="muted small">Add Artibook to your Home Screen</span></div></div>
+      <ol class="install-steps">
+        <li>Open <b>{{ site }}</b> in <b>Safari</b>.</li>
+        <li>Tap the <b>Share</b> button <span class="kbd">⬆</span>.</li>
+        <li>Choose <b>Add to Home Screen</b>, then <b>Add</b>.</li>
+      </ol>
+      <p class="muted tiny">It opens full screen with its own icon, just like an app from the App Store.</p>
+    </section>
+
+    <!-- Computer -->
+    <section class="card getapp-card" id="desktop" data-platform="desktop">
+      <div class="gp-head"><span class="gp-badge desktop">💻</span><div><h2>Windows, Mac &amp; Chromebook</h2><span class="muted small">Chrome or Edge</span></div></div>
+      <button class="btn lg block" type="button" data-install-app hidden>{% include "core/_icon.html" with name="download" %} Install Artibook</button>
+      <div data-install-state="installed" hidden><span class="pill business">✓ Artibook is installed on this device</span></div>
+      <ol class="install-steps">
+        <li>Open Artibook in <b>Chrome</b> or <b>Edge</b>.</li>
+        <li>Click the install icon <span class="kbd">⊕</span> at the right end of the address bar, or the button above.</li>
+        <li>Artibook opens in its own window and appears in your Start menu or Dock.</li>
+      </ol>
+    </section>
+  </div>
+
+  <p class="center muted small">Share this page: <a href="{{ site }}">{{ site }}</a></p>
+</div>
+<script>
+  // show the card for this device first
+  (function () {
+    var ua = navigator.userAgent, p = /android/i.test(ua) ? 'android'
+      : (/iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) ? 'ios' : 'desktop';
+    var card = document.querySelector('[data-platform="' + p + '"]'), grid = card && card.parentElement;
+    if (card) { grid.prepend(card); card.classList.add('this-device'); }
+  })();
+</script>
+{% endblock %}

@@ -8,6 +8,7 @@ urlpatterns = [
     path("manifest.webmanifest", pwa.manifest, name="manifest"),
     path("sw.js", pwa.service_worker, name="service_worker"),
     path("offline/", pwa.offline, name="offline"),
+    path("app/", pwa.get_app, name="get_app"),
     path(".well-known/assetlinks.json", pwa.asset_links, name="asset_links"),
     path("signup/", views.signup, name="signup"),
     path("login/", views.ArtibookLoginView.as_view(), name="login"),

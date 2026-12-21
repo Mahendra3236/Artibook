@@ -10,8 +10,11 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
+import mimetypes
 import os
 from pathlib import Path
+
+mimetypes.add_type("application/vnd.android.package-archive", ".apk")
 
 from django.core.exceptions import ImproperlyConfigured
 from django.core.management.utils import get_random_secret_key

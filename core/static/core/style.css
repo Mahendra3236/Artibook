@@ -1296,3 +1296,26 @@ body.is-admin .wordmark { pointer-events: none; }
 /* opened as an installed app: no browser bar, so respect the phone's notch and status bar */
 html.is-app .topbar { padding-top: env(safe-area-inset-top); }
 html.is-app body { overscroll-behavior-y: contain; }
+
+/* ---- Get the app page ---- */
+.getapp { max-width: 1060px; margin: 0 auto; }
+.getapp-hero { display: flex; gap: 22px; align-items: center; flex-wrap: wrap;
+  background: radial-gradient(600px 240px at 0% 0%, color-mix(in srgb, var(--brand) 22%, transparent), transparent 70%), var(--card); }
+.getapp-hero h1 { margin: 4px 0 6px; font-size: 1.8rem; }
+.getapp-hero p { margin: 0; max-width: 560px; }
+.getapp-icon { width: 96px; height: 96px; border-radius: 24px; box-shadow: 0 14px 36px rgba(168,85,247,.4); animation: ab-float 5s ease-in-out infinite; }
+.getapp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-top: 16px; }
+.getapp-card { margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.getapp-card.this-device { border-color: var(--brand); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 25%, transparent); }
+.getapp-card.this-device .gp-head h2::after { content: "This device"; margin-left: 8px; font-size: .68rem; font-weight: 800; vertical-align: middle;
+  padding: 2px 8px; border-radius: 99px; background: var(--brand); color: #fff; }
+.gp-head { display: flex; gap: 12px; align-items: center; margin-bottom: 6px; }
+.gp-head h2 { margin: 0; font-size: 1.15rem; }
+.gp-badge { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; font-size: 1.4rem; flex: none; background: var(--hover2); }
+.gp-badge.android { background: rgba(52,211,153,.16); } .gp-badge.desktop { background: rgba(56,189,248,.16); }
+.gp-badge.ios::before { content: "📱"; }
+.apk-btn { background: linear-gradient(135deg, #10b981, #14b8a6 55%, #6366f1); box-shadow: 0 10px 24px rgba(16,185,129,.35); }
+.apk-meta { text-align: center; margin-top: 4px; }
+.checksum summary { cursor: pointer; font-size: .82rem; color: var(--muted); }
+.sha { display: block; word-break: break-all; font-size: .72rem; padding: 8px; }
+.center { text-align: center; }

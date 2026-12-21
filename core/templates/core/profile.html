@@ -72,7 +72,7 @@
           </div>
           <button type="button" data-copy="{{ request.scheme }}://{{ request.get_host }}{% url 'profile' person.username %}">{% include "core/_icon.html" with name="link" %} Copy profile link</button>
           <button type="button" data-install-app hidden>{% include "core/_icon.html" with name="download" %} Install Artibook app</button>
-          <a href="{% url 'settings_section' 'app' %}" data-install-state="ios" hidden>{% include "core/_icon.html" with name="download" %} Add Artibook to Home Screen</a>
+          <a href="{% url 'get_app' %}">{% include "core/_icon.html" with name="download" %} Get the app (Android, iPhone, computer)</a>
           <hr>
           <a href="{% url 'logout' %}" class="danger">{% include "core/_icon.html" with name="logout" %} Log out</a>
         {% else %}
