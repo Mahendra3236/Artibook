@@ -47,8 +47,10 @@ GitHub stores the code; a host runs it. This project is ready for [Render](https
 1. Sign in to Render with GitHub, then choose **New > Blueprint** and pick your `artibook` repository.
 2. Render reads `render.yaml`: it creates the website and a free PostgreSQL database, makes a secret key,
    runs `bash build.sh` (install, collect static files, migrate) and starts the site with `gunicorn`.
-3. When it's live, open the Render **Shell** for the web service and create your admin account:
-   `python manage.py createsuperuser`
+3. Create your admin account: in Render, open the web service's **Environment** tab and add
+   `DJANGO_SUPERUSER_USERNAME`, `DJANGO_SUPERUSER_EMAIL` and `DJANGO_SUPERUSER_PASSWORD`, then save
+   (Render redeploys and `build.sh` creates the account). Afterwards delete the password setting.
+   (On paid plans you can also run `python manage.py createsuperuser` in the **Shell** tab.)
 
 Every `git push` to GitHub then updates the live site automatically.
 
