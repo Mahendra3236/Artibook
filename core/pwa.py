@@ -17,6 +17,7 @@ from django.templatetags.static import static
 from django.views.decorators.cache import cache_control
 
 THEME = "#0b0d17"
+ANDROID_PACKAGE = __import__("os").environ.get("ANDROID_PACKAGE_NAME", "com.onrender.artibook.twa")
 STATIC_DIR = Path(__file__).resolve().parent / "static" / "core"
 
 
@@ -52,6 +53,19 @@ def manifest(request):
             {"src": icon("icon-192.png"), "sizes": "192x192", "type": "image/png", "purpose": "any"},
             {"src": icon("icon-512.png"), "sizes": "512x512", "type": "image/png", "purpose": "any"},
             {"src": icon("maskable-512.png"), "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
+        ],
+        # shown on install prompts and store listings
+        "screenshots": [
+            {"src": static("core/screenshots/phone-home.jpg"), "sizes": "444x962", "type": "image/jpeg",
+             "form_factor": "narrow", "label": "Artibook home screen on a phone"},
+            {"src": static("core/screenshots/desktop-home.jpg"), "sizes": "808x505", "type": "image/jpeg",
+             "form_factor": "wide", "label": "Artibook home screen on a computer"},
+        ],
+        # the Android app is the same Artibook, so browsers may keep offering the web app too
+        "prefer_related_applications": False,
+        "related_applications": [
+            {"platform": "play", "id": ANDROID_PACKAGE,
+             "url": f"https://play.google.com/store/apps/details?id={ANDROID_PACKAGE}"},
         ],
         "shortcuts": [   # long-press the app icon
             {"name": "Share an idea", "short_name": "Post", "url": "/new/?source=app", "icons": [{"src": icon("icon-192.png"), "sizes": "192x192"}]},

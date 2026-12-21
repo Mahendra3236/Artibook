@@ -968,6 +968,11 @@ class InstallableAppTests(TestCase):
         sizes = {i["sizes"] for i in m["icons"]}
         self.assertTrue({"192x192", "512x512"} <= sizes)                 # what Chrome needs to offer "Install"
         self.assertTrue(any(i.get("purpose") == "maskable" for i in m["icons"]))
+        self.assertEqual({sc["form_factor"] for sc in m["screenshots"]}, {"narrow", "wide"})
+        for sc in m["screenshots"]:
+            self.assertTrue(finders.find(sc["src"].replace("/static/", "", 1)), sc["src"])
+        self.assertIs(m["prefer_related_applications"], False)
+        self.assertEqual(m["related_applications"][0]["id"], "com.onrender.artibook.twa")
         for icon in m["icons"]:                                          # every icon really exists and is a PNG
             path = finders.find(icon["src"].replace("/static/", "", 1))
             self.assertTrue(path, icon["src"])
