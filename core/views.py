@@ -321,12 +321,7 @@ def profile(request, username):
 
 @login_required
 def profile_edit(request):
-    form = ProfileForm(request.POST or None, instance=request.user.profile)
-    if request.method == "POST" and form.is_valid():
-        form.save()
-        messages.success(request, "Profile saved.")
-        return redirect("profile", request.user.username)
-    return render(request, "core/profile_edit.html", {"form": form})
+    return redirect("settings_section", "profile")
 
 
 @login_required

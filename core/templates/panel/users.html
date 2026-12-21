@@ -1,4 +1,5 @@
 {% extends "panel/_base.html" %}
+{% load artibook %}
 {% block title %}Users · Admin{% endblock %}
 {% block panel %}
 <header class="panel-head"><div><h1>Users</h1><p class="muted">{{ total }} account{{ total|pluralize }} on Artibook.</p></div></header>
@@ -19,7 +20,7 @@
     <tbody>
     {% for u in page %}
       <tr style="--d:{{ forloop.counter }}" class="click-row" data-href="{% url 'panel_user' u.pk %}">
-        <td><a class="user-cell" href="{% url 'panel_user' u.pk %}"><span class="avatar sm">{{ u.username|first|upper }}{% if u.online %}<i class="on-dot"></i>{% endif %}</span>
+        <td><a class="user-cell" href="{% url 'panel_user' u.pk %}"><span class="avatar sm"{{ u|avatar_bg }}>{{ u.username|first|upper }}{% if u.online %}<i class="on-dot"></i>{% endif %}</span>
           <span><span class="strong">{{ u.username }}</span><span class="muted tiny" style="display:block">{{ u.get_full_name|default:u.email|default:"—" }}</span></span></a></td>
         <td class="muted small">{{ u.date_joined|date:"M j, Y" }}</td>
         <td class="muted small">{% if u.online %}<span class="good-text">Online now</span>{% elif u.profile.last_active %}{{ u.profile.last_active|timesince }} ago{% else %}—{% endif %}</td>

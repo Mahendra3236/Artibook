@@ -1,14 +1,31 @@
 {% extends "core/base.html" %}
+{% load artibook %}
 {% block title %}{{ person.get_full_name|default:person.username }}{% endblock %}
 {% block content %}
 <div class="card profile-head">
-  <div class="avatar xl">{{ person.username|first|upper }}</div>
+  <div class="avatar xl"{{ person|avatar_bg }}>{{ person.username|first|upper }}</div>
   <div class="grow">
     <h1>{{ person.get_full_name|default:person.username }}</h1>
     <div class="lead">{{ person.profile.headline }}</div>
-    <div class="muted small">@{{ person.username }}{% if person.profile.location %} · {{ person.profile.location }}{% endif %}{% if user == person or person_prefs.show_friend_list %} · {{ friend_count }} friend{{ friend_count|pluralize }}{% endif %}
-      {% if person.profile.website %} · <a href="{{ person.profile.website }}" rel="noopener nofollow" target="_blank">website</a>{% endif %}</div>
+    <div class="muted small">@{{ person.username }}{% if person.profile.location %} · {{ person.profile.location }}{% endif %}{% if user == person or person_prefs.show_friend_list %} · {{ friend_count }} friend{{ friend_count|pluralize }}{% endif %}</div>
     {% if person.profile.bio %}<p>{{ person.profile.bio }}</p>{% endif %}
+    {% with socials=person.profile.social_links links=person.profile.links.all %}
+    {% if socials or links or person.profile.website %}
+    <div class="profile-links">
+      {% for field, label, url in socials %}
+      <a class="soc-link" href="{{ url }}" target="_blank" rel="noopener nofollow ugc" title="{{ label }}"><span class="soc-badge soc-{{ field }}">{{ label|first }}</span>{{ label }}</a>
+      {% endfor %}
+      {% if person.profile.website %}
+      <a class="soc-link" href="{{ person.profile.website }}" target="_blank" rel="noopener nofollow ugc">{% include "core/_icon.html" with name="link" cls="mini" %} Website</a>
+      {% endif %}
+      {% for l in links %}
+      <a class="soc-link other" href="{{ l.url }}" target="_blank" rel="noopener nofollow ugc" title="{{ l.url }}">{% include "core/_icon.html" with name="link" cls="mini" %} {{ l.label }}</a>
+      {% endfor %}
+    </div>
+    {% elif user == person %}
+    <a class="add-links-hint" href="{% url 'settings_section' 'profile' %}">+ Add a photo, social media and links</a>
+    {% endif %}
+    {% endwith %}
   </div>
   <div class="profile-side">
     {% if user == person %}
@@ -54,6 +71,8 @@
             <button type="button" data-set-theme="system" class="{% if prefs.theme == 'system' %}on{% endif %}">{% include "core/_icon.html" with name="monitor" %}System</button>
           </div>
           <button type="button" data-copy="{{ request.scheme }}://{{ request.get_host }}{% url 'profile' person.username %}">{% include "core/_icon.html" with name="link" %} Copy profile link</button>
+          <button type="button" data-install-app hidden>{% include "core/_icon.html" with name="download" %} Install Artibook app</button>
+          <a href="{% url 'settings_section' 'app' %}" data-install-state="ios" hidden>{% include "core/_icon.html" with name="download" %} Add Artibook to Home Screen</a>
           <hr>
           <a href="{% url 'logout' %}" class="danger">{% include "core/_icon.html" with name="logout" %} Log out</a>
         {% else %}
@@ -69,6 +88,22 @@
     {% endif %}
   </div>
 </div>
+
+{% if person.profile.github_username and person.profile.show_github %}
+<section class="card gh-section" id="gh-section" data-src="{% url 'github_card' person.username %}">
+  <div class="gh-head"><span class="gh-mark">{% include "core/_icon.html" with name="github" %}</span><h2>GitHub</h2></div>
+  <div class="gh-skeleton"><i></i><i></i><i></i></div>
+</section>
+<script>
+  (function () {
+    var box = document.getElementById('gh-section');
+    fetch(box.dataset.src, { credentials: 'same-origin' })
+      .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
+      .then(function (d) { box.innerHTML = d.html; box.classList.add('loaded'); })
+      .catch(function () { box.querySelector('.gh-skeleton').outerHTML = '<p class="muted small">Couldn\'t load GitHub right now.</p>'; });
+  })();
+</script>
+{% endif %}
 
 <div class="layout2">
   <section>

@@ -1,4 +1,5 @@
 {% extends "panel/_base.html" %}
+{% load artibook %}
 {% block title %}Administrators · Admin{% endblock %}
 {% block panel %}
 <header class="panel-head"><div><h1>Administrators</h1>
@@ -7,7 +8,7 @@
   <div class="card">
     {% for a in admins %}
     <div class="person-row admin-row">
-      <span class="admin-avatar sm">{{ a.username|first|upper }}</span>
+      <span class="admin-avatar sm"{{ a|avatar_bg }}>{{ a.username|first|upper }}</span>
       <span class="grow"><span class="strong">{{ a.get_full_name|default:a.username }}{% if a == user %} (you){% endif %}</span>
         <span class="muted tiny" style="display:block">@{{ a.username }}{% if a.email %} · {{ a.email }}{% endif %} · last login {{ a.last_login|date:"M j"|default:"never" }}</span></span>
       {% if a.is_superuser %}<span class="pill admin-pill">Superuser</span>{% else %}<span class="pill neutral">Admin</span>{% endif %}

@@ -26,7 +26,7 @@ class ArtibookTests(TestCase):
     def test_logged_in_pages(self):
         self.client.force_login(self.a)
         for url in ["/feed/", "/feed/?scope=friends", "/feed/?category=business", "/projects/",
-                    "/projects/new/", "/people/", "/people/?q=bo", "/me/edit/", "/explore/?q=Pub",
+                    "/projects/new/", "/people/", "/people/?q=bo", "/explore/?q=Pub",
                     f"/projects/{self.priv.pk}/", f"/projects/{self.priv.pk}/edit/", "/u/bob/"]:
             self.assertEqual(self.client.get(url).status_code, 200, url)
 
@@ -780,3 +780,237 @@ class AdminSeparationTests(TestCase):
         User.objects.create_superuser("root2", "", "pw-test-123")
         self.root.delete()
         self.assertFalse(User.objects.filter(username="root").exists())
+
+
+@override_settings(MEDIA_ROOT=TMP_MEDIA)
+class ProfilePhotoLinkTests(TestCase):
+    def setUp(self):
+        self.u = User.objects.create_user("lia", password="pw-test-123")
+        self.client.force_login(self.u)
+
+    def save(self, **extra):
+        data = {"headline": "Maker", "bio": "", "location": "", "website": "",
+                "linkedin": "", "github": "", "x_twitter": "", "instagram": "", "facebook": "", "youtube": "",
+                "links-TOTAL_FORMS": "1", "links-INITIAL_FORMS": "0", "links-MIN_NUM_FORMS": "0", "links-MAX_NUM_FORMS": "5",
+                "links-0-label": "", "links-0-url": ""}
+        data.update(extra)
+        return self.client.post("/settings/profile/", data)
+
+    def test_photo_upload_replace_remove(self):
+        import os
+        r = self.save(photo=SimpleUploadedFile("me.png", PNG, content_type="image/png"))
+        self.assertRedirects(r, "/settings/profile/")
+        self.u.profile.refresh_from_db()
+        first = self.u.profile.photo.path
+        self.assertTrue(os.path.exists(first))
+        self.assertContains(self.client.get("/u/lia/"), "data-photo")
+        self.save(photo=SimpleUploadedFile("me2.png", PNG, content_type="image/png"))      # replace
+        self.u.profile.refresh_from_db()
+        self.assertFalse(os.path.exists(first))                                            # old file cleaned up
+        second = self.u.profile.photo.path
+        self.save(remove_photo="on")                                                       # remove
+        self.u.profile.refresh_from_db()
+        self.assertFalse(self.u.profile.photo)
+        self.assertFalse(os.path.exists(second))
+
+    def test_rejects_fake_photo(self):
+        r = self.save(photo=SimpleUploadedFile("x.png", b"<script>alert(1)</script>", content_type="image/png"))
+        self.assertContains(r, "Please choose a photo")
+        r = self.save(photo=SimpleUploadedFile("clip.mp4", MP4, content_type="video/mp4"))
+        self.assertContains(r, "Please choose a photo")
+
+    def test_social_usernames_become_links(self):
+        self.save(github="@lia-codes", x_twitter="lia", linkedin="linkedin.com/in/lia", website="lia.dev")
+        p = self.u.profile; p.refresh_from_db()
+        self.assertEqual(p.github, "https://github.com/lia-codes")
+        self.assertEqual(p.x_twitter, "https://x.com/lia")
+        self.assertEqual(p.linkedin, "https://linkedin.com/in/lia")
+        self.assertEqual(p.website, "https://lia.dev")
+        page = self.client.get("/u/lia/")
+        self.assertContains(page, 'href="https://github.com/lia-codes"')
+        self.assertContains(page, 'rel="noopener nofollow ugc"')
+        r = self.save(github="javascript:alert(1)")
+        self.assertContains(r, "valid link")
+
+    def test_other_links_add_and_remove(self):
+        from .models import ProfileLink
+        self.save(**{"links-0-label": "Portfolio", "links-0-url": "lia.design"})
+        link = ProfileLink.objects.get()
+        self.assertEqual(link.url, "https://lia.design")
+        self.assertContains(self.client.get("/u/lia/"), "Portfolio")
+        self.save(**{"links-TOTAL_FORMS": "1", "links-INITIAL_FORMS": "1", "links-0-id": str(link.pk),
+                     "links-0-label": "Portfolio", "links-0-url": "https://lia.design", "links-0-DELETE": "on"})
+        self.assertFalse(ProfileLink.objects.exists())
+        # at most 5
+        extra = {"links-TOTAL_FORMS": "6", "links-INITIAL_FORMS": "0"}
+        for i in range(6):
+            extra[f"links-{i}-label"] = f"L{i}"; extra[f"links-{i}-url"] = f"https://e{i}.com"
+        self.save(**extra)
+        self.assertFalse(ProfileLink.objects.exists())
+
+    def test_photo_shows_in_feed_and_chat_and_is_deleted_with_account(self):
+        import os
+        self.save(photo=SimpleUploadedFile("me.png", PNG, content_type="image/png"))
+        self.u.profile.refresh_from_db()
+        path = self.u.profile.photo.path
+        Post.objects.create(author=self.u, body="hi", category="idea")
+        self.assertContains(self.client.get("/feed/"), "data-photo")
+        self.u.delete()
+        self.assertFalse(os.path.exists(path))
+
+
+class GitHubTests(TestCase):
+    USER = {"login": "lia-codes", "name": "Lia", "avatar_url": "https://avatars.githubusercontent.com/u/1?v=4",
+            "bio": "I build things", "followers": 1234, "following": 5, "public_repos": 2}
+    REPOS = [{"name": "rocket", "description": "A tiny rocket", "language": "Python", "stargazers_count": 42,
+              "forks_count": 3, "fork": False, "pushed_at": "2026-12-01T10:00:00Z", "html_url": "https://github.com/lia-codes/rocket"},
+             {"name": "forked", "description": "", "language": "Go", "stargazers_count": 0, "forks_count": 0,
+              "fork": True, "pushed_at": "2026-11-01T10:00:00Z", "html_url": "https://github.com/lia-codes/forked"}]
+    REPO = {"name": "rocket", "owner": {"login": "lia-codes"}, "description": "A tiny rocket", "stargazers_count": 42,
+            "forks_count": 3, "watchers_count": 42, "html_url": "https://github.com/lia-codes/rocket", "default_branch": "main",
+            "topics": ["space"], "pushed_at": "2026-12-01T10:00:00Z", "license": {"spdx_id": "MIT"}}
+    README = ('<h1>Rocket</h1><p>Hello <a href="docs/guide.md">guide</a> <a href="javascript:alert(1)">bad</a></p>'
+              '<img src="img/shot.png" onerror="alert(1)"><script>alert("x")</script><iframe src="https://evil"></iframe>')
+
+    def setUp(self):
+        from unittest.mock import patch
+        self.calls = []
+
+        def fake(path, accept="application/vnd.github+json"):
+            self.calls.append(path)
+            if path.startswith("/users/lia-codes/repos"):
+                return 200, self.REPOS
+            if path == "/users/lia-codes":
+                return 200, self.USER
+            if path == "/repos/lia-codes/rocket":
+                return 200, self.REPO
+            if path.endswith("/languages"):
+                return 200, {"Python": 900, "HTML": 100}
+            if "/commits" in path:
+                return 200, [{"sha": "abc1234567", "html_url": "https://github.com/x", "commit": {"message": "Launch!\n\nmore", "author": {"date": "2026-12-01T10:00:00Z"}}}]
+            if path.endswith("/readme"):
+                return 200, self.README
+            return 404, None
+        p = patch("core.github._get", side_effect=fake)
+        p.start()
+        self.addCleanup(p.stop)
+        self.lia = User.objects.create_user("lia", password="pw-test-123")
+        self.lia.profile.github = "https://github.com/lia-codes"
+        self.lia.profile.save()
+        self.viewer = User.objects.create_user("vic", password="pw-test-123")
+        self.client.force_login(self.viewer)
+
+    def test_profile_section_and_card(self):
+        self.assertContains(self.client.get("/u/lia/"), 'id="gh-section"')
+        html = self.client.get("/u/lia/github/card/").json()["html"]
+        self.assertIn("1.2k", html)              # followers, shortened
+        self.assertIn("rocket", html)
+        self.assertNotIn("forked", html)         # the card shows the person's own work, not forks
+        # cached: a second view doesn't call GitHub again
+        n = len(self.calls)
+        self.client.get("/u/lia/github/card/")
+        self.assertEqual(len(self.calls), n)
+
+    def test_uses_last_copy_when_github_limits_us(self):
+        from datetime import timedelta
+        from unittest.mock import patch
+        from django.utils import timezone
+        from .models import GitHubCache
+        self.client.get("/u/lia/github/card/")
+        GitHubCache.objects.update(fetched=timezone.now() - timedelta(days=1))    # make the cache stale
+        with patch("core.github._get", return_value=(403, None)):
+            html = self.client.get("/u/lia/github/card/").json()["html"]
+        self.assertIn("rocket", html)
+
+    def test_repos_and_repo_pages(self):
+        page = self.client.get("/u/lia/github/")
+        self.assertContains(page, "rocket")
+        self.assertContains(page, "forked")      # the full list can show forks
+        r = self.client.get("/u/lia/github/rocket/")
+        self.assertContains(r, "A tiny rocket")
+        self.assertContains(r, "Launch!")
+        self.assertContains(r, "MIT")
+        self.assertContains(r, 'href="https://github.com/lia-codes/rocket/blob/main/docs/guide.md"')
+        self.assertContains(r, 'src="https://raw.githubusercontent.com/lia-codes/rocket/main/img/shot.png"')
+        body = r.content.decode()
+        self.assertNotIn("javascript:alert", body)
+        self.assertNotIn("onerror", body)
+        self.assertNotIn('alert("x")', body)
+        self.assertNotIn("evil", body)
+        self.assertEqual(self.client.get("/u/lia/github/nope/").status_code, 404)
+        self.assertEqual(self.client.get("/u/lia/github/..%2F..%2Fetc/").status_code, 404)
+
+    def test_privacy(self):
+        from .models import Block
+        self.lia.profile.show_github = False
+        self.lia.profile.save()
+        self.assertNotContains(self.client.get("/u/lia/"), 'id="gh-section"')
+        self.assertEqual(self.client.get("/u/lia/github/").status_code, 404)
+        self.lia.profile.show_github = True
+        self.lia.profile.save()
+        Block.objects.create(blocker=self.lia, blocked=self.viewer)
+        self.assertEqual(self.client.get("/u/lia/github/").status_code, 404)
+
+    def test_no_github_link(self):
+        self.assertEqual(self.client.get("/u/vic/github/").status_code, 404)
+        self.assertNotContains(self.client.get("/u/vic/"), 'id="gh-section"')
+
+
+class InstallableAppTests(TestCase):
+    def test_manifest_is_installable(self):
+        from django.contrib.staticfiles import finders
+        r = self.client.get("/manifest.webmanifest")
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r["Content-Type"], "application/manifest+json")
+        m = r.json()
+        self.assertEqual(m["display"], "standalone")
+        self.assertEqual(m["start_url"], "/?source=app")
+        sizes = {i["sizes"] for i in m["icons"]}
+        self.assertTrue({"192x192", "512x512"} <= sizes)                 # what Chrome needs to offer "Install"
+        self.assertTrue(any(i.get("purpose") == "maskable" for i in m["icons"]))
+        for icon in m["icons"]:                                          # every icon really exists and is a PNG
+            path = finders.find(icon["src"].replace("/static/", "", 1))
+            self.assertTrue(path, icon["src"])
+            self.assertEqual(open(path, "rb").read(8), b"\x89PNG\r\n\x1a\n")
+
+    def test_service_worker(self):
+        r = self.client.get("/sw.js")
+        self.assertEqual(r.status_code, 200)
+        self.assertIn("javascript", r["Content-Type"])
+        self.assertEqual(r["Service-Worker-Allowed"], "/")
+        self.assertIn("no-cache", r["Cache-Control"])                   # so updates reach installed apps
+        js = r.content.decode()
+        self.assertIn('const OFFLINE_URL = "/offline/"', js)
+        self.assertIn('if (req.method !== "GET") return;', js)           # never touches posting/sending
+        self.assertNotIn("/messages/", js)                               # never stores private pages
+        self.assertEqual(self.client.get("/offline/").status_code, 200)  # works without logging in
+
+    def test_pages_link_the_app(self):
+        for url in ["/", "/login/"]:
+            page = self.client.get(url)
+            self.assertContains(page, 'rel="manifest"')
+            self.assertContains(page, "serviceWorker.register('/sw.js'")
+        u = User.objects.create_user("app", password="pw-test-123")
+        self.client.force_login(u)
+        self.assertContains(self.client.get("/feed/"), 'rel="manifest"')
+        self.assertContains(self.client.get("/settings/app/"), "Install Artibook")
+        self.assertContains(self.client.get("/u/app/"), "data-install-app")
+
+    def test_admins_can_load_app_files(self):
+        boss = User.objects.create_superuser("boss2", "", "pw-test-123")
+        self.client.force_login(boss)
+        for url in ["/manifest.webmanifest", "/sw.js", "/offline/"]:
+            self.assertEqual(self.client.get(url).status_code, 200, url)
+
+
+class AndroidAppLinkTests(TestCase):
+    def test_asset_links(self):
+        import os
+        from unittest.mock import patch
+        self.assertEqual(self.client.get("/.well-known/assetlinks.json").json(), [])     # not set up yet: empty, valid
+        env = {"ANDROID_PACKAGE_NAME": "com.artibook.app", "ANDROID_CERT_SHA256": "ab:cd:ef, 12:34"}
+        with patch.dict(os.environ, env):
+            d = self.client.get("/.well-known/assetlinks.json").json()
+        self.assertEqual(d[0]["target"]["package_name"], "com.artibook.app")
+        self.assertEqual(d[0]["target"]["sha256_cert_fingerprints"], ["AB:CD:EF", "12:34"])
+        self.assertEqual(d[0]["relation"], ["delegate_permission/common.handle_all_urls"])

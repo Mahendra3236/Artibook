@@ -1,6 +1,6 @@
 {% load artibook %}<article class="post" id="post-{{ post.pk }}">
   <header class="post-head">
-    <a class="ring sm {{ post.category }}" href="{% url 'profile' post.author.username %}"><span class="ring-face">{{ post.author.username|first|upper }}</span></a>
+    <a class="ring sm {{ post.category }}" href="{% url 'profile' post.author.username %}"><span class="ring-face"{{ post.author|avatar_bg }}>{{ post.author.username|first|upper }}</span></a>
     <div class="grow">
       <a class="strong" href="{% url 'profile' post.author.username %}">{{ post.author.username }}</a>
       <div class="sub-line">

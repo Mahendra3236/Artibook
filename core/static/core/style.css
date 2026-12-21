@@ -1184,3 +1184,115 @@ a.person-row:hover { background: var(--hover1); color: var(--text); }
   color: #fff; background: linear-gradient(135deg, #0ea5e9, #6366f1 55%, #a855f7); box-shadow: 0 6px 18px rgba(99,102,241,.3); }
 .admin-chip:hover { color: #fff; }
 body.is-admin .wordmark { pointer-events: none; }
+
+/* ---- profile photos: any avatar with data-photo shows the picture instead of the letter ---- */
+[data-photo] { background-size: cover !important; background-position: center !important; background-repeat: no-repeat !important;
+  color: transparent !important; font-size: 0 !important; }
+.ring-face[data-photo] { border-color: var(--bg); }
+
+/* ---- profile links & photo settings ---- */
+.profile-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.soc-link { display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px 6px 6px; border-radius: 99px; font-size: .85rem; font-weight: 650;
+  color: var(--text); background: var(--hover2); border: 1px solid var(--line); transition: transform .15s, border-color .2s, background .2s; }
+.soc-link:hover { color: var(--hi); transform: translateY(-2px); border-color: var(--line2); }
+.soc-link.other, .soc-link:not(:has(.soc-badge)) { padding-left: 12px; }
+.soc-badge { width: 24px; height: 24px; border-radius: 50%; display: inline-grid; place-items: center; color: #fff; font-size: .72rem; font-weight: 800; flex: none; }
+.soc-linkedin { background: #0a66c2; } .soc-github { background: #24292f; box-shadow: inset 0 0 0 1px rgba(255,255,255,.25); }
+.soc-x_twitter { background: #111; box-shadow: inset 0 0 0 1px rgba(255,255,255,.25); } .soc-instagram { background: linear-gradient(45deg, #f59e0b, #ec4899 55%, #8b5cf6); }
+.soc-facebook { background: #1877f2; } .soc-youtube { background: #ff0033; }
+.add-links-hint { display: inline-block; margin-top: 10px; font-size: .85rem; font-weight: 600; }
+
+.photo-card { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
+.photo-card h2 { margin: 0 0 4px; }
+.photo-card .avatar.xl { width: 104px; height: 104px; font-size: 2.6rem; box-shadow: 0 0 0 3px var(--card), 0 0 0 5px var(--brand); transition: opacity .2s; }
+.photo-card input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.photo-card label.btn { cursor: pointer; }
+.remove-photo input { width: 16px; height: 16px; accent-color: var(--danger); margin: 0; }
+.pop-in { animation: ab-pop .4s ease; }
+.profile-settings .card h2 { font-size: 1.1rem; margin: 4px 0 8px; }
+.social-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); column-gap: 18px; }
+.social-field label { display: flex !important; align-items: center; gap: 8px; }
+.links-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 10px; }
+.link-row { display: flex; gap: 10px; align-items: flex-start; flex-wrap: wrap; animation: ab-rise .3s both; }
+.link-row .grow-2 { flex: 2; min-width: 140px; } .link-row .grow-3 { flex: 3; min-width: 200px; }
+.del-link { display: flex; align-items: center; gap: 5px; font-size: .82rem; color: var(--danger); padding-top: 10px; cursor: pointer; }
+.sticky-save { position: sticky; bottom: calc(var(--dock-h) + 24px); gap: 10px; padding: 12px; margin-top: 4px; border-radius: 16px;
+  background: color-mix(in srgb, var(--card) 88%, transparent); backdrop-filter: blur(10px); border: 1px solid var(--line); }
+
+/* =========================================================
+   GitHub on profiles
+   ========================================================= */
+.gh-section { margin-bottom: 16px; }
+.gh-section.loaded .gh-card { animation: ab-fade .4s; }
+.gh-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.gh-head h2 { margin: 0; font-size: 1.1rem; }
+.gh-mark { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--text); color: var(--bg); }
+.gh-mark .ico { width: 19px; height: 19px; }
+.gh-skeleton { display: grid; gap: 10px; }
+.gh-skeleton i { display: block; height: 16px; border-radius: 8px; background: linear-gradient(90deg, var(--hover1), var(--hover2), var(--hover1));
+  background-size: 200% 100%; animation: ab-shimmer 1.2s linear infinite; }
+.gh-skeleton i:nth-child(2) { width: 70%; } .gh-skeleton i:nth-child(3) { width: 45%; }
+@keyframes ab-shimmer { to { background-position: -200% 0; } }
+.gh-user { display: flex; gap: 14px; align-items: flex-start; }
+.gh-avatar { width: 64px; height: 64px; border-radius: 50%; flex: none; background: var(--hover2); }
+.gh-avatar.lg { width: 72px; height: 72px; }
+.gh-bio { margin: 6px 0 0; color: var(--text2); }
+.gh-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 14px 0; }
+.gh-stats div { display: flex; flex-direction: column; padding: 10px 12px; border-radius: 12px; background: var(--hover1); border: 1px solid var(--line); }
+.gh-stats b { font-size: 1.25rem; font-variant-numeric: tabular-nums; } .gh-stats span { font-size: .75rem; color: var(--muted); }
+@media (max-width: 560px) { .gh-stats { grid-template-columns: repeat(2, 1fr); } }
+.gh-langs { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-bottom: 14px; font-size: .82rem; color: var(--text2); }
+.gh-lang { display: inline-flex; align-items: center; gap: 6px; }
+.gh-repo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; margin-bottom: 12px; }
+.gh-repo { display: flex; flex-direction: column; gap: 6px; padding: 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--card);
+  color: var(--text); transition: transform .15s, border-color .2s, box-shadow .2s; }
+.gh-repo:hover { color: var(--text); transform: translateY(-2px); border-color: var(--line2); box-shadow: 0 10px 24px var(--shadow); }
+.gh-repo-name { font-weight: 700; color: var(--link); word-break: break-word; }
+.gh-repo-desc { font-size: .85rem; color: var(--text2); flex: 1; }
+.gh-repo-meta { display: flex; flex-wrap: wrap; gap: 12px; font-size: .76rem; color: var(--muted); }
+.gh-repo-meta span { display: inline-flex; align-items: center; gap: 5px; }
+.gh-repo-meta.big { font-size: .85rem; margin-top: 10px; }
+.check-inline { display: inline-flex; align-items: center; gap: 6px; font-size: .85rem; color: var(--text2); }
+.gh-page-head h1 { margin: 0; }
+.repo-hero { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; }
+.repo-hero h1 { margin: 2px 0 6px; word-break: break-word; }
+.repo-actions { display: flex; flex-direction: column; gap: 8px; }
+.commit-row { display: flex; gap: 10px; align-items: baseline; padding: 8px 0; border-bottom: 1px solid var(--line); color: var(--text); }
+.commit-row:last-child { border-bottom: 0; } .commit-row:hover { color: var(--link); }
+
+/* language colours: each language keeps one colour everywhere; names are always shown next to it */
+.lang-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #8b93a7; flex: none; }
+:is(.lang-dot,.lang-seg)[data-lang="Python"] { background: #3572a5; } :is(.lang-dot,.lang-seg)[data-lang="JavaScript"] { background: #e0c83b; } :is(.lang-dot,.lang-seg)[data-lang="TypeScript"] { background: #3178c6; }
+:is(.lang-dot,.lang-seg)[data-lang="HTML"] { background: #e34c26; } :is(.lang-dot,.lang-seg)[data-lang="CSS"] { background: #7c4dbd; } :is(.lang-dot,.lang-seg)[data-lang="Java"] { background: #b07219; }
+:is(.lang-dot,.lang-seg)[data-lang="C"] { background: #6b7280; } :is(.lang-dot,.lang-seg)[data-lang="C++"] { background: #f34b7d; } :is(.lang-dot,.lang-seg)[data-lang="C#"] { background: #178600; }
+:is(.lang-dot,.lang-seg)[data-lang="Go"] { background: #00add8; } :is(.lang-dot,.lang-seg)[data-lang="Rust"] { background: #c4703b; } :is(.lang-dot,.lang-seg)[data-lang="Ruby"] { background: #cc342d; }
+:is(.lang-dot,.lang-seg)[data-lang="PHP"] { background: #4f5d95; } :is(.lang-dot,.lang-seg)[data-lang="Kotlin"] { background: #a97bff; } :is(.lang-dot,.lang-seg)[data-lang="Swift"] { background: #f05138; }
+:is(.lang-dot,.lang-seg)[data-lang="Dart"] { background: #00b4ab; } :is(.lang-dot,.lang-seg)[data-lang="Shell"] { background: #4eaa25; } :is(.lang-dot,.lang-seg)[data-lang="Jupyter Notebook"] { background: #da5b0b; }
+.lang-bar { display: flex; height: 10px; border-radius: 99px; overflow: hidden; gap: 2px; margin-bottom: 12px; }
+.lang-seg { display: block; height: 100%; min-width: 3px; background: #8b93a7; }
+.lang-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: .85rem; }
+.lang-list li { display: flex; align-items: center; gap: 8px; }
+
+/* README rendered from GitHub (already cleaned on the server) */
+.markdown { line-height: 1.65; overflow-wrap: anywhere; }
+.markdown h1, .markdown h2 { border-bottom: 1px solid var(--line); padding-bottom: .3em; margin: 1.2em 0 .6em; }
+.markdown h1:first-child, .markdown h2:first-child { margin-top: 0; }
+.markdown img { max-width: 100%; height: auto; border-radius: 6px; }
+.markdown pre { background: var(--bg2); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; overflow-x: auto; font-size: .85rem; }
+.markdown code { background: var(--hover2); padding: 1px 6px; border-radius: 6px; font-size: .88em; }
+.markdown pre code { background: none; padding: 0; }
+.markdown blockquote { margin: 0; padding: 4px 14px; border-left: 3px solid var(--line2); color: var(--text2); }
+.markdown table { border-collapse: collapse; display: block; overflow-x: auto; }
+.markdown th, .markdown td { border: 1px solid var(--line); padding: 6px 10px; }
+.markdown a { color: var(--link); text-decoration: underline; }
+
+/* ---- installable app ---- */
+.install-card { display: flex; gap: 20px; align-items: flex-start; flex-wrap: wrap; }
+.install-card h2 { margin: 0 0 6px; }
+.install-icon { width: 84px; height: 84px; border-radius: 22px; box-shadow: 0 12px 30px rgba(168,85,247,.35); flex: none; }
+.install-steps { padding-left: 20px; margin: 10px 0; display: grid; gap: 8px; font-size: .92rem; }
+.kbd { display: inline-block; min-width: 22px; padding: 0 6px; border-radius: 6px; border: 1px solid var(--line2); background: var(--hover2);
+  font-size: .8rem; text-align: center; line-height: 20px; }
+/* opened as an installed app: no browser bar, so respect the phone's notch and status bar */
+html.is-app .topbar { padding-top: env(safe-area-inset-top); }
+html.is-app body { overscroll-behavior-y: contain; }

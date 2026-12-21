@@ -1,0 +1,37 @@
+{% load humanize_lite %}
+<div class="gh-card">
+  <div class="gh-head">
+    <span class="gh-mark">{% include "core/_icon.html" with name="github" %}</span>
+    <h2>GitHub</h2>
+    <a class="small push" href="https://github.com/{{ gh }}" target="_blank" rel="noopener nofollow ugc">github.com/{{ gh }} ↗</a>
+  </div>
+  {% if problem %}
+    <p class="muted small">{{ problem }}</p>
+  {% else %}
+  <div class="gh-user">
+    <img class="gh-avatar" src="{{ u.avatar_url }}&s=120" alt="" loading="lazy">
+    <div class="grow">
+      <div class="strong">{{ u.name|default:u.login }}</div>
+      <div class="muted small">@{{ u.login }}{% if u.company %} · {{ u.company }}{% endif %}{% if u.location %} · {{ u.location }}{% endif %}</div>
+      {% if u.bio %}<p class="small gh-bio">{{ u.bio }}</p>{% endif %}
+    </div>
+  </div>
+  <div class="gh-stats">
+    <div><b>{{ repo_count|compact }}</b><span>repositories</span></div>
+    <div><b>{{ stars|compact }}</b><span>stars earned</span></div>
+    <div><b>{{ u.followers|compact }}</b><span>followers</span></div>
+    <div><b>{{ u.following|compact }}</b><span>following</span></div>
+  </div>
+  {% if langs %}
+  <div class="gh-langs">{% for name, n in langs %}<span class="gh-lang"><i class="lang-dot" data-lang="{{ name }}"></i>{{ name }}</span>{% endfor %}</div>
+  {% endif %}
+  {% if repos %}
+  <div class="gh-repo-grid">
+    {% for r in repos %}{% include "core/github/_repo_tile.html" %}{% endfor %}
+  </div>
+  <a class="btn ghost block" href="{% url 'github_repos' person.username %}">See all {{ repo_count }} repositories</a>
+  {% else %}
+  <p class="muted small">No public repositories yet.</p>
+  {% endif %}
+  {% endif %}
+</div>

@@ -36,12 +36,56 @@ class Profile(models.Model):
     location = models.CharField(max_length=80, blank=True)
     website = models.URLField(blank=True)
     last_active = models.DateTimeField(null=True, blank=True)   # for "Active now" in Messenger
+    photo = models.FileField(upload_to="avatars/%Y/%m/", blank=True)
+
+    # social media (full links)
+    linkedin = models.URLField(blank=True)
+    github = models.URLField(blank=True)
+    x_twitter = models.URLField("X (Twitter)", blank=True)
+    instagram = models.URLField(blank=True)
+    facebook = models.URLField(blank=True)
+    youtube = models.URLField(blank=True)
+    show_github = models.BooleanField("Show my GitHub repositories on my profile", default=True)
+
+    SOCIALS = [("linkedin", "LinkedIn"), ("github", "GitHub"), ("x_twitter", "X"), ("instagram", "Instagram"),
+               ("facebook", "Facebook"), ("youtube", "YouTube")]
 
     def __str__(self):
         return f"Profile of {self.user}"
 
+    @property
+    def github_username(self):
+        """'https://github.com/lia-codes' -> 'lia-codes' (None if it isn't a GitHub profile link)."""
+        import re
+        m = re.match(r"^https?://(?:www\.)?github\.com/([A-Za-z0-9-]{1,39})/?$", self.github or "")
+        return m.group(1) if m else None
+
+    def social_links(self):
+        return [(field, label, getattr(self, field)) for field, label in self.SOCIALS if getattr(self, field)]
+
     def get_absolute_url(self):
         return reverse("profile", args=[self.user.username])
+
+
+class ProfileLink(models.Model):
+    """Extra links on a profile: portfolio, pitch deck, store, blog..."""
+    MAX = 5
+    profile = models.ForeignKey(Profile, on_delete=models.CASCADE, related_name="links")
+    label = models.CharField(max_length=40)
+    url = models.URLField()
+    order = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        ordering = ["order", "id"]
+
+    def __str__(self):
+        return self.label
+
+
+@receiver(models.signals.post_delete, sender=Profile)
+def delete_profile_photo(sender, instance, **kwargs):
+    if instance.photo:
+        instance.photo.delete(save=False)
 
 
 @receiver(post_save, sender=settings.AUTH_USER_MODEL)
@@ -534,3 +578,12 @@ def app_users():
     """Accounts that are part of the app (administrator accounts are kept separate)."""
     from django.contrib.auth import get_user_model
     return get_user_model().objects.filter(is_staff=False)
+
+
+# ---------- GitHub (public data, cached so we don't hit GitHub's rate limit) ----------
+
+class GitHubCache(models.Model):
+    key = models.CharField(max_length=200, unique=True)      # e.g. "user:octocat" or "repo:octocat/hello"
+    data = models.JSONField(null=True, blank=True)
+    status = models.PositiveSmallIntegerField(default=200)   # 200 ok, 404 not found, 403 rate-limited...
+    fetched = models.DateTimeField(auto_now=True)

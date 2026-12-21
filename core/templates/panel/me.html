@@ -1,8 +1,9 @@
 {% extends "panel/_base.html" %}
+{% load artibook %}
 {% block title %}My admin profile · Admin{% endblock %}
 {% block panel %}
 <div class="card admin-hero">
-  <span class="admin-avatar">{{ user.username|first|upper }}</span>
+  <span class="admin-avatar"{{ user|avatar_bg }}>{{ user.username|first|upper }}</span>
   <div class="grow">
     <div class="eyebrow admin-eyebrow">{% include "core/_icon.html" with name="shield" cls="mini" %} {% if user.is_superuser %}Superuser{% else %}Administrator{% endif %}</div>
     <h1>{{ user.get_full_name|default:user.username }}</h1>

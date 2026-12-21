@@ -111,12 +111,14 @@ def inbox(request, pk=None):
     convs = list(conversations_for(request.user))
     for c in convs:
         c.display = c.name_for(request.user)
+        c.other = None if c.is_group else next(iter(c.other_members(request.user)), None)
         c.last = c.messages.exclude(hidden_from(request.user)).select_related("sender").last()
     active = msgs = None
     if pk is not None:
         membership = get_membership(request.user, pk)
         active = membership.conversation
         active.display = active.name_for(request.user)
+        active.other = None if active.is_group else next(iter(active.other_members(request.user)), None)
         msgs = list(active.messages.exclude(hidden_from(request.user))
                     .select_related("sender", "project", "meeting").order_by("-id")[:80])[::-1]
         membership.last_read = timezone.now()

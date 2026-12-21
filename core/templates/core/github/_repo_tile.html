@@ -1,0 +1,10 @@
+{% load humanize_lite %}<a class="gh-repo" href="{% url 'github_repo' person.username r.name %}" data-name="{{ r.name|lower }}" data-lang="{{ r.language|default:'' }}" data-stars="{{ r.stargazers_count }}" data-pushed="{{ r.pushed_at }}">
+  <span class="gh-repo-name">{% include "core/_icon.html" with name="folder" cls="mini" %} {{ r.name }}{% if r.fork %} <span class="pill neutral">fork</span>{% endif %}</span>
+  <span class="gh-repo-desc">{{ r.description|default:"No description"|truncatechars:110 }}</span>
+  <span class="gh-repo-meta">
+    {% if r.language %}<span><i class="lang-dot" data-lang="{{ r.language }}"></i>{{ r.language }}</span>{% endif %}
+    <span>★ {{ r.stargazers_count|compact }}</span>
+    {% if r.forks_count %}<span>⑂ {{ r.forks_count|compact }}</span>{% endif %}
+    {% if r.pushed %}<span>updated {{ r.pushed|timesince|upto:"," }} ago</span>{% endif %}
+  </span>
+</a>

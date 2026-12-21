@@ -13,7 +13,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
-from .forms import ProfileForm
+from .forms import ProfileForm, ProfileLinkFormSet
 from .models import (Block, Comment, Message, UserSettings, friend_ids, friendship_between, settings_for)
 
 ACCENTS = [("violet", "Violet", "#7c7cff"), ("blue", "Ocean", "#38bdf8"), ("green", "Mint", "#34d399"),
@@ -23,12 +23,13 @@ TEXT_SIZES = [("small", "Small"), ("normal", "Default"), ("large", "Large")]
 # (slug, title, icon, short description) — the left-hand menu
 SECTIONS = [
     ("account", "Account", "people", "Name, username and email"),
-    ("profile", "Profile", "pen", "Headline, bio, location, website"),
+    ("profile", "Profile", "pen", "Photo, bio, social media and links"),
     ("password", "Password", "lock", "Change your password"),
     ("privacy", "Privacy", "shield", "Who can see and contact you"),
     ("notifications", "Notifications", "bulb", "Choose what you're told about"),
     ("meetings", "Meetings & video", "video", "Camera, microphone and meeting defaults"),
     ("appearance", "Appearance", "spark", "Colour, text size and motion"),
+    ("app", "Install the app", "download", "Use Artibook like an app on your phone or computer"),
     ("blocked", "Blocking", "block", "People you've blocked"),
     ("security", "Security & login", "key", "Where you're logged in"),
     ("data", "Your information", "folder", "Download or delete your data"),
@@ -158,7 +159,8 @@ def settings_page(request, section=None):
     if section == "account":
         form = AccountForm(data, instance=user)
     elif section == "profile":
-        form = ProfileForm(data, instance=user.profile)
+        form = ProfileForm(data, request.FILES or None, instance=user.profile)
+        ctx["links"] = ProfileLinkFormSet(data, instance=user.profile, prefix="links")
     elif section == "password":
         form = PasswordChangeForm(user, data)
     elif section in SETTINGS_FORMS:
@@ -179,7 +181,10 @@ def settings_page(request, section=None):
         ctx["last_login"] = user.last_login
         ctx["joined"] = user.date_joined
 
-    if form is not None and request.method == "POST" and form.is_valid():
+    links_ok = section != "profile" or ctx["links"].is_valid()
+    if form is not None and request.method == "POST" and form.is_valid() and links_ok:
+        if section == "profile":
+            ctx["links"].save()
         if section == "data":
             user.delete()
             logout(request)
@@ -232,7 +237,9 @@ def download_data(request):
         "account": {"username": u.username, "first_name": u.first_name, "last_name": u.last_name,
                     "email": u.email, "joined": u.date_joined.isoformat()},
         "profile": {"headline": u.profile.headline, "bio": u.profile.bio, "location": u.profile.location,
-                    "website": u.profile.website},
+                    "website": u.profile.website, "photo": u.profile.photo.name or None,
+                    "social": {label: url for _, label, url in u.profile.social_links()},
+                    "links": [{"name": l.label, "url": l.url} for l in u.profile.links.all()]},
         "projects": [{"title": p.title, "summary": p.summary, "description": p.description, "category": p.category,
                       "stage": p.stage, "visibility": p.visibility, "created": p.created.isoformat(),
                       "plan": [{"title": s.title, "notes": s.notes, "done": s.done,

@@ -17,7 +17,7 @@
     <div class="conv-items" id="conv-items">
       {% for c in convs %}
       <a class="conv-item {% if active and c.pk == active.pk %}active{% endif %} {% if c.unread %}unread{% endif %}" href="{{ c.get_absolute_url }}" data-name="{{ c.display|lower }}" style="--d:{{ forloop.counter }}">
-        <span class="conv-avatar {% if c.is_group %}group{% endif %}">
+        <span class="conv-avatar {% if c.is_group %}group{% endif %}"{% if c.other %}{{ c.other|avatar_bg }}{% endif %}>
           {% if c.is_group %}{% include "core/_icon.html" with name="users" %}{% else %}{{ c.display|first|upper }}{% endif %}
         </span>
         <span class="grow">
@@ -44,7 +44,7 @@
     {% if active %}
     <header class="thread-head">
       <a class="icon-btn back-btn" href="{% url 'inbox' %}" aria-label="Back to chats">{% include "core/_icon.html" with name="back" %}</a>
-      <span class="conv-avatar sm {% if active.is_group %}group{% endif %}">{% if active.is_group %}{% include "core/_icon.html" with name="users" %}{% else %}{{ active.display|first|upper }}{% endif %}</span>
+      <span class="conv-avatar sm {% if active.is_group %}group{% endif %}"{% if active.other %}{{ active.other|avatar_bg }}{% endif %}>{% if active.is_group %}{% include "core/_icon.html" with name="users" %}{% else %}{{ active.display|first|upper }}{% endif %}</span>
       <div class="grow">
         <div class="strong">{{ active.display }}</div>
         <div class="tiny muted presence" id="presence">{% if active.is_group %}{{ active.members|length }} members{% else %}Direct message{% endif %}</div>
@@ -73,7 +73,7 @@
         <h4>{% if active.is_group %}Group members{% else %}About{% endif %}</h4>
         {% for u in active.members %}
         <a class="person-row" href="{% url 'profile' u.username %}">
-          <span class="avatar sm">{{ u.username|first|upper }}</span>
+          <span class="avatar sm"{{ u|avatar_bg }}>{{ u.username|first|upper }}</span>
           <span class="grow"><span class="strong">{{ u.username }}{% if u == user %} (you){% endif %}</span>
             <span class="muted tiny" style="display:block">{{ u.profile.headline }}</span></span>
         </a>

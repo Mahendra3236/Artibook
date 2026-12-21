@@ -1,10 +1,14 @@
 from django.contrib.auth import views as auth_views
 from django.urls import path
 
-from . import live, meet, messenger, panel, settings_views, views
+from . import github, live, meet, messenger, panel, pwa, settings_views, views
 
 urlpatterns = [
     path("", views.landing, name="landing"),
+    path("manifest.webmanifest", pwa.manifest, name="manifest"),
+    path("sw.js", pwa.service_worker, name="service_worker"),
+    path("offline/", pwa.offline, name="offline"),
+    path(".well-known/assetlinks.json", pwa.asset_links, name="asset_links"),
     path("signup/", views.signup, name="signup"),
     path("login/", views.ArtibookLoginView.as_view(), name="login"),
     path("logout/", views.logout_view, name="logout"),
@@ -82,6 +86,9 @@ urlpatterns = [
     path("people/", views.people, name="people"),
     path("me/edit/", views.profile_edit, name="profile_edit"),
     path("u/<str:username>/", views.profile, name="profile"),
+    path("u/<str:username>/github/", github.repos, name="github_repos"),
+    path("u/<str:username>/github/card/", github.card, name="github_card"),
+    path("u/<str:username>/github/<str:name>/", github.repo, name="github_repo"),
     path("u/<str:username>/add/", views.friend_request, name="friend_request"),
     path("u/<str:username>/unfriend/", views.friend_remove, name="friend_remove"),
     path("friends/<int:pk>/<str:action>/", views.friend_respond, name="friend_respond"),

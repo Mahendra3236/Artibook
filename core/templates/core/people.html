@@ -1,4 +1,5 @@
 {% extends "core/base.html" %}
+{% load artibook %}
 {% block title %}People{% endblock %}
 {% block content %}
 <div class="layout2">
@@ -9,7 +10,7 @@
     </div>
     {% for u in users %}
     <div class="card row gap person-row">
-      <a class="avatar" href="{% url 'profile' u.username %}">{{ u.username|first|upper }}</a>
+      <a class="avatar" href="{% url 'profile' u.username %}"{{ u|avatar_bg }}>{{ u.username|first|upper }}</a>
       <div class="grow"><a class="strong" href="{% url 'profile' u.username %}">{{ u.get_full_name|default:u.username }}</a>
         <div class="muted small">{{ u.profile.headline|default:"Builder" }}</div></div>
       <a class="btn sm ghost" href="{% url 'profile' u.username %}">View</a>

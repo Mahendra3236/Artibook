@@ -1,4 +1,5 @@
 {% extends "core/base.html" %}
+{% load artibook %}
 {% block title %}{% if title %}{{ title }} · {% endif %}Settings{% endblock %}
 {% block main_class %}settings-page{% endblock %}
 {% block content %}
@@ -6,7 +7,7 @@
   <!-- left menu -->
   <nav class="settings-nav" aria-label="Settings sections">
     <div class="settings-me">
-      <a class="avatar" href="{% url 'profile' user.username %}">{{ user.username|first|upper }}</a>
+      <a class="avatar" href="{% url 'profile' user.username %}"{{ user|avatar_bg }}>{{ user.username|first|upper }}</a>
       <div><div class="strong">Settings &amp; privacy</div><div class="muted tiny">{{ user.get_full_name|default:user.username }} · @{{ user.username }}</div></div>
     </div>
     {% for slug, name, icon, desc in sections %}
@@ -44,7 +45,9 @@
       </div>
 
       {# ---------- sections built from a form ---------- #}
-      {% if section == "account" or section == "profile" or section == "password" or section == "privacy" or section == "notifications" or section == "meetings" %}
+      {% if section == "profile" %}{% include "core/_settings_profile.html" %}{% endif %}
+
+      {% if section == "account" or section == "password" or section == "privacy" or section == "notifications" or section == "meetings" %}
       <form method="post" class="card settings-form">{% csrf_token %}
         {% if section == "meetings" %}<p class="muted small intro">These apply every time you join a call or meeting. You can still change mic and camera during a call.</p>{% endif %}
         {% if section == "notifications" %}<p class="muted small intro">Turned-off items won't appear in Notifications or in the counts in the top bar.</p>{% endif %}
@@ -115,12 +118,14 @@
       </script>
       {% endif %}
 
+      {% if section == "app" %}{% include "pwa/_install_card.html" %}{% endif %}
+
       {% if section == "blocked" %}
       <div class="card">
         <p class="muted small intro">Blocked people can't message you, add you as a friend, see your posts or join meetings you host. To block someone, open their profile and use the ⋯ menu.</p>
         {% for b in blocks %}
         <div class="person-row">
-          <span class="avatar sm">{{ b.blocked.username|first|upper }}</span>
+          <span class="avatar sm"{{ b.blocked|avatar_bg }}>{{ b.blocked.username|first|upper }}</span>
           <span class="grow"><span class="strong">{{ b.blocked.username }}</span><span class="muted tiny" style="display:block">Blocked {{ b.created|timesince }} ago</span></span>
           <form method="post" action="{% url 'unblock_user' b.blocked.username %}">{% csrf_token %}<input type="hidden" name="next" value="settings"><button class="btn sm ghost">Unblock</button></form>
         </div>

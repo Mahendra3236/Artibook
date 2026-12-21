@@ -8,7 +8,7 @@
 
   <form method="post" enctype="multipart/form-data" class="card compose" id="compose-form">{% csrf_token %}
     {% if form.non_field_errors %}<div class="form-alert">{{ form.non_field_errors.0 }}</div>{% endif %}
-    <div class="row gap"><span class="avatar sm">{{ user.username|first|upper }}</span><span class="strong">{{ user.username }}</span></div>
+    <div class="row gap"><span class="avatar sm"{{ user|avatar_bg }}>{{ user.username|first|upper }}</span><span class="strong">{{ user.username }}</span></div>
 
     <textarea name="body" id="compose-body" maxlength="3000"
       placeholder="Share an idea, an innovation or a business insight...">{{ form.body.value|default:'' }}</textarea>

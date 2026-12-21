@@ -9,6 +9,7 @@
     <div class="row gap">
       <a class="btn lg" href="{% url 'signup' %}">Create your account</a>
       <a class="btn ghost lg" href="{% url 'explore' %}">Explore projects</a>
+      <button class="btn ghost lg install-btn" type="button" data-install-app hidden>Install the app</button>
     </div>
     <p class="muted small">{{ stats.users }} builders · {{ stats.projects }} public projects · {{ stats.posts }} ideas shared</p>
   </div>

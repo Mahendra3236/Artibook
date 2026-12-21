@@ -1,0 +1,52 @@
+{% extends "core/base.html" %}
+{% load artibook humanize_lite %}
+{% block title %}{{ name }} · {{ person.username }}{% endblock %}
+{% block content %}
+<a class="text-btn back-link" href="{% url 'github_repos' person.username %}">← {{ person.username }}'s repositories</a>
+{% if problem %}<div class="card empty">{{ problem }}</div>{% else %}
+<div class="card repo-hero">
+  <div class="grow">
+    <div class="muted small">{% include "core/_icon.html" with name="github" cls="mini" %} {{ r.owner.login }} /</div>
+    <h1>{{ r.name }}</h1>
+    {% if r.description %}<p class="lead">{{ r.description }}</p>{% endif %}
+    {% if r.topics %}<div class="hero-badges">{% for t in r.topics %}<span class="pill innovation">{{ t }}</span>{% endfor %}</div>{% endif %}
+    <div class="gh-repo-meta big">
+      <span>★ {{ r.stargazers_count|compact }} stars</span><span>⑂ {{ r.forks_count|compact }} forks</span>
+      <span>👁 {{ r.subscribers_count|default:r.watchers_count|compact }} watching</span>
+      {% if r.license.spdx_id and r.license.spdx_id != "NOASSERTION" %}<span>⚖ {{ r.license.spdx_id }}</span>{% endif %}
+      {% if r.pushed %}<span>updated {{ r.pushed|timesince|upto:"," }} ago</span>{% endif %}
+    </div>
+  </div>
+  <div class="repo-actions">
+    <a class="btn" href="{{ r.html_url }}" target="_blank" rel="noopener nofollow ugc">Open on GitHub ↗</a>
+    {% if r.homepage %}<a class="btn ghost" href="{{ r.homepage }}" target="_blank" rel="noopener nofollow ugc">Live site ↗</a>{% endif %}
+  </div>
+</div>
+
+<div class="panel-cols">
+  <div class="card readme">
+    <div class="card-head"><h2>README</h2></div>
+    {% if readme %}<div class="markdown">{{ readme|safe }}</div>{% else %}<p class="muted small">This repository has no README.</p>{% endif %}
+  </div>
+  <div class="side-stack">
+    {% if langs %}
+    <div class="card">
+      <div class="card-head"><h2>Languages</h2></div>
+      <div class="lang-bar">{% for l in langs %}<span class="lang-seg" data-lang="{{ l.name }}" style="width:{{ l.pct }}%" title="{{ l.name }} {{ l.pct }}%"></span>{% endfor %}</div>
+      <ul class="lang-list">{% for l in langs %}<li><i class="lang-dot" data-lang="{{ l.name }}"></i>{{ l.name }} <span class="muted">{{ l.pct }}%</span></li>{% endfor %}</ul>
+    </div>
+    {% endif %}
+    {% if commits %}
+    <div class="card">
+      <div class="card-head"><h2>Recent commits</h2></div>
+      {% for c in commits %}
+      <a class="commit-row" href="{{ c.url }}" target="_blank" rel="noopener nofollow ugc">
+        <code>{{ c.sha }}</code><span class="grow small">{{ c.msg }}</span>{% if c.when %}<span class="muted tiny">{{ c.when|timesince|upto:"," }}</span>{% endif %}
+      </a>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+{% endblock %}

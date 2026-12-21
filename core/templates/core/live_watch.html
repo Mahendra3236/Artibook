@@ -1,4 +1,5 @@
 {% extends "core/base.html" %}
+{% load artibook %}
 {% load static artibook %}
 {% block title %}{{ stream.title }}{% endblock %}
 {% block main_class %}live-page{% endblock %}
@@ -15,7 +16,7 @@
       <!-- overlays -->
       <div class="stage-top">
         <a class="host-chip" href="{% url 'profile' stream.host.username %}">
-          <span class="ring sm {{ stream.category }}"><span class="ring-face">{{ stream.host.username|first|upper }}</span></span>
+          <span class="ring sm {{ stream.category }}"><span class="ring-face"{{ stream.host|avatar_bg }}>{{ stream.host.username|first|upper }}</span></span>
           <span><span class="strong">{{ stream.host.username }}</span><span class="host-title">{{ stream.title }}</span></span>
         </a>
         <span class="grow"></span>

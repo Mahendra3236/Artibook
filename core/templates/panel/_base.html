@@ -1,10 +1,11 @@
 {% extends "core/base.html" %}
+{% load artibook %}
 {% block main_class %}panel-page{% endblock %}
 {% block content %}
 <div class="panel">
   <nav class="panel-nav" aria-label="Admin">
     <a class="panel-brand" href="{% url 'panel_me' %}" title="My admin profile">
-      <span class="panel-shield">{{ user.username|first|upper }}</span>
+      <span class="panel-shield"{{ user|avatar_bg }}>{{ user.username|first|upper }}</span>
       <div><div class="strong">{{ user.get_full_name|default:user.username }}</div><div class="muted tiny">{% if user.is_superuser %}Superuser{% else %}Administrator{% endif %} · @{{ user.username }}</div></div>
     </a>
     <a class="panel-link {% if section == 'dashboard' %}active{% endif %}" href="{% url 'panel' %}">{% include "core/_icon.html" with name="grid" %}<span>Dashboard</span></a>

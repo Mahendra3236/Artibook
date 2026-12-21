@@ -1,4 +1,5 @@
 {% extends "core/base.html" %}
+{% load artibook %}
 {% block title %}Live{% endblock %}
 {% block content %}
 <div class="section-hero live-hero">
@@ -20,7 +21,7 @@
   <a class="live-card {{ s.category }}" href="{{ s.get_absolute_url }}" style="--d:{{ forloop.counter }}">
     <div class="live-thumb">
       <span class="live-badge"><span class="live-dot"></span>LIVE</span>
-      <span class="ring {{ s.category }}"><span class="ring-face">{{ s.host.username|first|upper }}</span></span>
+      <span class="ring {{ s.category }}"><span class="ring-face"{{ s.host|avatar_bg }}>{{ s.host.username|first|upper }}</span></span>
       <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
     </div>
     <div class="live-info">
@@ -43,7 +44,7 @@
 <div class="recent-list">
   {% for s in recent %}
   <a class="notif card" href="{{ s.get_absolute_url }}">
-    <span class="avatar sm">{{ s.host.username|first|upper }}</span>
+    <span class="avatar sm"{{ s.host|avatar_bg }}>{{ s.host.username|first|upper }}</span>
     <div class="grow"><span class="strong">{{ s.title }}</span>
       <div class="muted tiny">{{ s.host.username }} · {{ s.ended|timesince }} ago</div></div>
     <span class="pill {{ s.category }}">{{ s.get_category_display }}</span>

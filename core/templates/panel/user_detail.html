@@ -1,10 +1,11 @@
 {% extends "panel/_base.html" %}
+{% load artibook %}
 {% block title %}{{ person.username }} · Admin{% endblock %}
 {% block panel %}
 <a class="text-btn back-link" href="{% url 'panel_users' %}">← All users</a>
 
 <div class="card user-hero">
-  <span class="avatar xl">{{ person.username|first|upper }}</span>
+  <span class="avatar xl"{{ person|avatar_bg }}>{{ person.username|first|upper }}</span>
   <div class="grow">
     <h1>{{ person.get_full_name|default:person.username }}</h1>
     <div class="muted">@{{ person.username }}{% if person.email %} · {{ person.email }}{% endif %}</div>

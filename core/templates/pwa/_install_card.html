@@ -1,0 +1,32 @@
+{% load static %}
+<div class="card install-card">
+  <img class="install-icon" src="{% static 'core/icons/icon-192.png' %}" alt="">
+  <div class="grow">
+    <h2>Artibook app</h2>
+    <p class="muted small">Install Artibook to open it from your home screen, Start menu or dock, in its own window without the browser bar. It's the same Artibook, so your account, chats and calls all work the same.</p>
+
+    <div data-install-state="installed" hidden><span class="pill business">✓ You're using the app</span></div>
+
+    <div data-install-state="ready" hidden>
+      <button class="btn lg" type="button" data-install-app>{% include "core/_icon.html" with name="download" %} Install Artibook</button>
+    </div>
+
+    <div data-install-state="ios" hidden>
+      <ol class="install-steps">
+        <li>Open Artibook in <b>Safari</b>.</li>
+        <li>Tap the <b>Share</b> button <span class="kbd">⬆</span> at the bottom (or top) of the screen.</li>
+        <li>Choose <b>Add to Home Screen</b>, then <b>Add</b>.</li>
+      </ol>
+    </div>
+
+    <div data-install-state="waiting">
+      <p class="small">If you don't see an install button here:</p>
+      <ul class="install-steps">
+        <li><b>Chrome or Edge on a computer:</b> click the install icon <span class="kbd">⊕</span> at the right end of the address bar, or open the browser menu <span class="kbd">⋮</span> and choose <b>Install Artibook</b>.</li>
+        <li><b>Android:</b> open the browser menu <span class="kbd">⋮</span> and choose <b>Install app</b> or <b>Add to Home screen</b>.</li>
+        <li><b>iPhone / iPad:</b> in Safari, tap <b>Share</b> <span class="kbd">⬆</span> then <b>Add to Home Screen</b>.</li>
+      </ul>
+      <p class="muted tiny">Installing needs a secure address (https), which your live site on Render has. On your own computer, 127.0.0.1 and localhost also work.</p>
+    </div>
+  </div>
+</div>

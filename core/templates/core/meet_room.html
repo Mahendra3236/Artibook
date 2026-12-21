@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#0b0d17">
   <title>{{ meeting.title|default:"Meeting" }} · Artibook</title>
   <link rel="stylesheet" href="{% vstatic 'core/style.css' %}">
+  {% include "pwa/_head.html" %}
 </head>
 <body class="meet-body accent-{{ prefs.accent }}{% if prefs.reduce_motion %} reduce-motion{% endif %}">
 <div id="meet" data-code="{{ meeting.code }}" data-host="{{ is_host|yesno:'1,0' }}" data-me="{{ user.username }}"
@@ -22,7 +23,7 @@
     <div class="lobby-preview">
       <div class="tile-video self" id="lobby-tile">
         <video id="lobby-video" autoplay playsinline muted></video>
-        <div class="tile-avatar"><span>{{ user.username|first|upper }}</span></div>
+        <div class="tile-avatar"><span{{ user|avatar_bg }}>{{ user.username|first|upper }}</span></div>
         <div class="lobby-msg" id="lobby-msg">Starting your camera…</div>
         <div class="lobby-controls">
           <button class="round-btn" id="lobby-mic" type="button" aria-label="Turn microphone off" aria-pressed="false">
@@ -56,7 +57,7 @@
       <div class="grid-videos" id="grid" data-count="1">
         <div class="tile-video self" id="tile-me">
           <video id="me-video" autoplay playsinline muted></video>
-          <div class="tile-avatar"><span>{{ user.username|first|upper }}</span></div>
+          <div class="tile-avatar"><span{{ user|avatar_bg }}>{{ user.username|first|upper }}</span></div>
           <div class="tile-name"><span class="mic-off-ico" hidden>{% include "core/_icon.html" with name="mic-off" %}</span>You</div>
           <div class="tile-hand" hidden>✋</div>
         </div>
@@ -109,5 +110,6 @@
   <div class="toast" id="toast" hidden></div>
 </div>
 <script src="{% vstatic 'core/meet.js' %}"></script>
+{% include "pwa/_register.html" %}
 </body>
 </html>

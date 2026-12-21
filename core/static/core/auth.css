@@ -144,3 +144,4 @@ form { text-align: left; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition: none !important; }
 }
+.avatar-ring span[data-photo] { background-size: cover; background-position: center; color: transparent; font-size: 0; }

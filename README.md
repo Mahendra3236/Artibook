@@ -61,6 +61,9 @@ Every `git push` to GitHub then updates the live site automatically.
 | `DJANGO_ALLOWED_HOSTS` | Extra domains, comma-separated (Render's own address is added automatically). |
 | `DATABASE_URL` | PostgreSQL address. Without it, SQLite is used. |
 | `DJANGO_SERVE_MEDIA` | `1` (default) lets Django serve uploaded photos/videos. |
+| `GITHUB_TOKEN` | Optional. Raises GitHub's limit for the GitHub section on profiles. |
+| `ANDROID_PACKAGE_NAME` | For the Android app (APK), e.g. `com.artibook.app`. |
+| `ANDROID_CERT_SHA256` | For the Android app: the signing key fingerprint from PWABuilder/Bubblewrap. |
 
 ### Good to know before going public
 

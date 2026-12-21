@@ -8,26 +8,26 @@
     <!-- project rings -->
     <div class="rings" role="list">
       <a class="ring-item mine" href="{% url 'project_create' %}" role="listitem">
-        <span class="ring plain"><span class="ring-face">{{ user.username|first|upper }}</span>
+        <span class="ring plain"><span class="ring-face"{{ user|avatar_bg }}>{{ user.username|first|upper }}</span>
           <span class="ring-badge">{% include "core/_icon.html" with name="bulb" sw="2.4" %}</span></span>
         <span class="ring-label">New project</span>
       </a>
       {% for s in live %}
       <a class="ring-item is-live" href="{{ s.get_absolute_url }}" role="listitem" title="{{ s.title }}" style="--d:{{ forloop.counter }}">
-        <span class="ring live"><span class="ring-face">{{ s.host.username|first|upper }}</span><span class="ring-live">LIVE</span></span>
+        <span class="ring live"><span class="ring-face"{{ s.host|avatar_bg }}>{{ s.host.username|first|upper }}</span><span class="ring-live">LIVE</span></span>
         <span class="ring-label">{{ s.host.username }}</span>
       </a>
       {% endfor %}
       {% for p in rings %}
       <a class="ring-item" href="{{ p.get_absolute_url }}" role="listitem" title="{{ p.title }}" style="--d:{{ forloop.counter }}">
-        <span class="ring {{ p.category }}"><span class="ring-face">{{ p.owner.username|first|upper }}</span></span>
+        <span class="ring {{ p.category }}"><span class="ring-face"{{ p.owner|avatar_bg }}>{{ p.owner.username|first|upper }}</span></span>
         <span class="ring-label">{{ p.owner.username }}</span>
       </a>
       {% endfor %}
     </div>
 
     <a class="compose-bar" href="{% url 'compose' %}">
-      <span class="avatar sm">{{ user.username|first|upper }}</span>
+      <span class="avatar sm"{{ user|avatar_bg }}>{{ user.username|first|upper }}</span>
       <span class="grow">What are you building today, {{ user.first_name|default:user.username }}?</span>
       {% include "core/_icon.html" with name="pen" %}
     </a>
@@ -49,14 +49,14 @@
 
   <aside class="feed-side">
     <div class="card me-card">
-      <a class="avatar" href="{% url 'profile' user.username %}">{{ user.username|first|upper }}</a>
+      <a class="avatar" href="{% url 'profile' user.username %}"{{ user|avatar_bg }}>{{ user.username|first|upper }}</a>
       <div class="grow"><a class="strong" href="{% url 'profile' user.username %}">{{ user.username }}</a>
         <div class="muted small">{{ user.get_full_name }}</div></div>
     </div>
     <div class="side-title">Builders to know <a class="small" href="{% url 'people' %}">See all</a></div>
     {% for s in suggestions %}
     <div class="person-row">
-      <a class="avatar sm" href="{% url 'profile' s.username %}">{{ s.username|first|upper }}</a>
+      <a class="avatar sm" href="{% url 'profile' s.username %}"{{ s|avatar_bg }}>{{ s.username|first|upper }}</a>
       <div class="grow"><a class="strong" href="{% url 'profile' s.username %}">{{ s.username }}</a>
         <div class="muted small">{{ s.profile.headline|default:"New to Artibook" }}</div></div>
       <form method="post" action="{% url 'friend_request' s.username %}">{% csrf_token %}

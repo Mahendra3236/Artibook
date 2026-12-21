@@ -1,0 +1,105 @@
+{% load artibook %}<form method="post" enctype="multipart/form-data" class="settings-form profile-settings" id="profile-form">{% csrf_token %}
+  {{ form.non_field_errors }}
+
+  <!-- photo -->
+  <div class="card photo-card">
+    <div class="photo-preview avatar xl" id="photo-preview" {% if user.profile.photo %}style="background-image:url('{{ user.profile.photo.url }}')" data-photo{% endif %}>{{ user.username|first|upper }}</div>
+    <div class="grow">
+      <h2>Profile photo</h2>
+      <p class="muted small">JPG, PNG, GIF or WebP, up to 5 MB. Square photos look best.</p>
+      <div class="row gap wrap-row">
+        <label class="btn" for="{{ form.photo.id_for_label }}">{% include "core/_icon.html" with name="camera" %} {% if user.profile.photo %}Change photo{% else %}Upload photo{% endif %}</label>
+        {{ form.photo }}
+        {% if user.profile.photo %}
+        <label class="btn ghost remove-photo">{{ form.remove_photo }} <span>Remove photo</span></label>
+        {% endif %}
+      </div>
+      {% for e in form.photo.errors %}<div class="err small">{{ e }}</div>{% endfor %}
+    </div>
+  </div>
+
+  <!-- about -->
+  <div class="card">
+    <h2>About you</h2>
+    {% for field in form %}{% if field.name == "headline" or field.name == "bio" or field.name == "location" or field.name == "website" %}
+    <div class="field-row"><label for="{{ field.id_for_label }}" class="strong">{{ field.label }}</label>
+      {% if field.help_text %}<div class="muted tiny">{{ field.help_text }}</div>{% endif %}
+      {{ field }}{% for e in field.errors %}<div class="err small">{{ e }}</div>{% endfor %}</div>
+    {% endif %}{% endfor %}
+  </div>
+
+  <!-- social media -->
+  <div class="card">
+    <h2>Social media</h2>
+    <p class="muted small intro">Paste a link, or just type your username (like <code>@yourname</code>) and we'll make the link.</p>
+    <div class="social-grid">
+      {% for field in form %}{% if field.name in "linkedin github x_twitter instagram facebook youtube" and field.name != "" %}
+      <div class="field-row social-field">
+        <label for="{{ field.id_for_label }}" class="strong"><span class="soc-badge soc-{{ field.name }}">{{ field.label|first }}</span>{{ field.label }}</label>
+        {{ field }}{% for e in field.errors %}<div class="err small">{{ e }}</div>{% endfor %}
+      </div>
+      {% endif %}{% endfor %}
+    </div>
+    <label class="switch-row">
+      <span class="grow"><span class="strong">{{ form.show_github.label }}</span>
+        <span class="muted tiny">With a GitHub link above, your profile shows your GitHub stats and public repositories, and people can open your projects' READMEs right here in Artibook.</span></span>
+      {{ form.show_github }}<span class="switch" aria-hidden="true"></span>
+    </label>
+  </div>
+
+  <!-- other links -->
+  <div class="card">
+    <h2>Other links</h2>
+    <p class="muted small intro">Portfolio, pitch deck, online store, blog… up to 5 links. Tick “Remove” to delete one.</p>
+    {{ links.management_form }}
+    {{ links.non_form_errors }}
+    <div class="links-list" id="links-list">
+      {% for lf in links %}
+      <div class="link-row">
+        {{ lf.id }}
+        <div class="grow-2">{{ lf.label }}{% for e in lf.label.errors %}<div class="err small">{{ e }}</div>{% endfor %}</div>
+        <div class="grow-3">{{ lf.url }}{% for e in lf.url.errors %}<div class="err small">{{ e }}</div>{% endfor %}</div>
+        {% if lf.instance.pk %}<label class="del-link" title="Remove this link">{{ lf.DELETE }} Remove</label>{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% if links.total_form_count < 5 %}<button type="button" class="text-btn" id="add-link">+ Add another link</button>{% endif %}
+    <template id="link-template">
+      <div class="link-row">
+        <div class="grow-2"><input type="text" name="links-__prefix__-label" maxlength="40" placeholder="e.g. Portfolio"></div>
+        <div class="grow-3"><input type="text" name="links-__prefix__-url" maxlength="200" placeholder="https://..."></div>
+      </div>
+    </template>
+  </div>
+
+  <div class="settings-save sticky-save"><a class="btn ghost" href="{% url 'profile' user.username %}">View my profile</a><button class="btn">Save profile</button></div>
+</form>
+<script>
+  (function () {
+    // live preview of the chosen photo
+    var input = document.getElementById('{{ form.photo.id_for_label }}'), prev = document.getElementById('photo-preview');
+    input.addEventListener('change', function () {
+      var f = input.files[0];
+      if (!f) return;
+      if (!/^image\/(jpeg|png|gif|webp)$/.test(f.type)) { alert('Please choose a JPG, PNG, GIF or WebP photo.'); input.value = ''; return; }
+      if (f.size > 5 * 1024 * 1024) { alert('That photo is too big. Profile photos can be up to 5 MB.'); input.value = ''; return; }
+      prev.style.backgroundImage = 'url(' + URL.createObjectURL(f) + ')';
+      prev.setAttribute('data-photo', ''); prev.classList.add('pop-in');
+      var rm = document.querySelector('.remove-photo input'); if (rm) rm.checked = false;
+    });
+    var rm = document.querySelector('.remove-photo input');
+    if (rm) rm.addEventListener('change', function () {
+      prev.style.opacity = rm.checked ? '.35' : '1';
+    });
+    // add another link row
+    var add = document.getElementById('add-link');
+    if (add) add.addEventListener('click', function () {
+      var total = document.querySelector('[name=links-TOTAL_FORMS]'), n = Number(total.value);
+      if (n >= 5) return;
+      var html = document.getElementById('link-template').innerHTML.replace(/__prefix__/g, n);
+      document.getElementById('links-list').insertAdjacentHTML('beforeend', html);
+      total.value = n + 1;
+      if (n + 1 >= 5) add.remove();
+    });
+  })();
+</script>

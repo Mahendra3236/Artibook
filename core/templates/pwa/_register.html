@@ -1,0 +1,27 @@
+<script>
+  /* Installable app: register the service worker and power every "Install app" button ([data-install-app]). */
+  (function () {
+    var standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+    var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    document.documentElement.classList.toggle('is-app', standalone);
+    if ('serviceWorker' in navigator) {
+      addEventListener('load', function () { navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(function () {}); });
+    }
+    var deferred = null;
+    function buttons() { return document.querySelectorAll('[data-install-app]'); }
+    function show(state) {
+      document.querySelectorAll('[data-install-state]').forEach(function (el) { el.hidden = el.dataset.installState !== state; });
+      buttons().forEach(function (b) { b.hidden = state !== 'ready'; });
+    }
+    show(standalone ? 'installed' : ios ? 'ios' : 'waiting');
+    addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; if (!standalone) show('ready'); });
+    addEventListener('appinstalled', function () { deferred = null; show('installed'); });
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-install-app]');
+      if (!b || !deferred) return;
+      e.preventDefault();
+      deferred.prompt();
+      deferred.userChoice.then(function (c) { if (c.outcome === 'accepted') show('installed'); deferred = null; });
+    });
+  })();
+</script>

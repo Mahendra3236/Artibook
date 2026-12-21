@@ -1,4 +1,5 @@
 {% extends "core/base.html" %}
+{% load artibook %}
 {% block title %}Notifications{% endblock %}
 {% block content %}
 <div class="narrow">
@@ -10,7 +11,7 @@
   <div class="notif-group">Live now</div>
   {% for s in live %}
   <a class="notif card live-notif" href="{{ s.get_absolute_url }}">
-    <span class="ring sm live"><span class="ring-face">{{ s.host.username|first|upper }}</span></span>
+    <span class="ring sm live"><span class="ring-face"{{ s.host|avatar_bg }}>{{ s.host.username|first|upper }}</span></span>
     <div class="grow"><span class="strong">{{ s.host.username }}</span> is live: “{{ s.title }}”
       <div class="muted tiny">started {{ s.started|timesince }} ago</div></div>
     <span class="live-badge"><span class="live-dot"></span>LIVE</span>
@@ -22,7 +23,7 @@
   <div class="notif-group">Friend requests</div>
   {% for f in incoming %}
   <div class="notif card">
-    <a class="avatar" href="{% url 'profile' f.from_user.username %}">{{ f.from_user.username|first|upper }}</a>
+    <a class="avatar" href="{% url 'profile' f.from_user.username %}"{{ f.from_user|avatar_bg }}>{{ f.from_user.username|first|upper }}</a>
     <div class="grow"><a class="strong" href="{% url 'profile' f.from_user.username %}">{{ f.from_user.username }}</a> wants to be friends.
       <div class="muted tiny">{{ f.created|timesince }} ago</div></div>
     <form method="post" action="{% url 'friend_respond' f.pk 'accept' %}">{% csrf_token %}<button class="btn sm">Accept</button></form>
@@ -34,7 +35,7 @@
   <div class="notif-group">Activity</div>
   {% for c in comments %}
   <a class="notif card {% if not last_seen or c.created.isoformat > last_seen %}new{% endif %}" href="{% url 'feed' %}#post-{{ c.post.pk }}">
-    <span class="avatar">{{ c.author.username|first|upper }}</span>
+    <span class="avatar"{{ c.author|avatar_bg }}>{{ c.author.username|first|upper }}</span>
     <div class="grow"><span class="strong">{{ c.author.username }}</span> commented: “{{ c.body|truncatechars:80 }}”
       <div class="muted tiny">{{ c.created|timesince }} ago</div></div>
     <span class="notif-ico">{% include "core/_icon.html" with name="comment" %}</span>
@@ -48,7 +49,7 @@
   {% endfor %}
   {% for f in accepted %}
   <a class="notif card" href="{% url 'profile' f.to_user.username %}">
-    <span class="avatar">{{ f.to_user.username|first|upper }}</span>
+    <span class="avatar"{{ f.to_user|avatar_bg }}>{{ f.to_user.username|first|upper }}</span>
     <div class="grow"><span class="strong">{{ f.to_user.username }}</span> is your friend now.</div>
     <span class="notif-ico">{% include "core/_icon.html" with name="people" %}</span>
   </a>

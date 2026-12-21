@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}{% endblock %} · Artibook</title>
   <link rel="stylesheet" href="{% vstatic 'core/auth.css' %}">
+  {% include "pwa/_head.html" %}
 </head>
 <body class="auth-page">
   <div class="bg">
@@ -63,5 +64,6 @@
       card.addEventListener('mouseleave', function () { card.style.transform = ''; });
     }
   </script>
+{% include "pwa/_register.html" %}
 </body>
 </html>

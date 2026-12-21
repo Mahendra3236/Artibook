@@ -4,7 +4,7 @@
 <div class="msg-row {% if m.sender == user %}me{% else %}them{% endif %}{% if m.unsent %} unsent{% endif %}" data-id="{{ m.id }}"
      data-sender="{{ m.sender.username|default:'' }}" data-ts="{{ m.created|epoch_ms }}"
      {% if m.sender == user and m.in_edit_window %}data-editable="1"{% endif %}>
-  <a class="avatar xs" href="{% if m.sender %}{% url 'profile' m.sender.username %}{% endif %}" title="{{ m.sender.username }}">{{ m.sender.username|first|upper }}</a>
+  <a class="avatar xs" href="{% if m.sender %}{% url 'profile' m.sender.username %}{% endif %}" title="{{ m.sender.username }}"{{ m.sender|avatar_bg }}>{{ m.sender.username|first|upper }}</a>
   <div class="bubble-wrap">
     <div class="sender-name">{% if m.sender == user %}You{% else %}{{ m.sender.username }}{% endif %}</div>
     <div class="bubble-line">

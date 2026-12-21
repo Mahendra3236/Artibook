@@ -1,4 +1,5 @@
 {% extends "panel/_base.html" %}
+{% load artibook %}
 {% block title %}Admin dashboard{% endblock %}
 {% block panel %}
 <header class="panel-head">
@@ -53,7 +54,7 @@
       <div class="card-head"><h2>Newest builders</h2></div>
       {% for u in newest %}
       <a class="person-row" href="{% url 'panel_user' u.pk %}">
-        <span class="avatar sm">{{ u.username|first|upper }}</span>
+        <span class="avatar sm"{{ u|avatar_bg }}>{{ u.username|first|upper }}</span>
         <span class="grow"><span class="strong">{{ u.username }}</span><span class="muted tiny" style="display:block">joined {{ u.date_joined|timesince }} ago</span></span>
         {% include "core/_icon.html" with name="chevron" cls="chev" %}
       </a>

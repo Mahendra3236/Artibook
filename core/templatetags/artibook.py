@@ -44,3 +44,16 @@ def vstatic(path):
     found = finders.find(path)
     version = int(os.path.getmtime(found)) if found else 0
     return f"{static(path)}?v={version}"
+
+
+@register.filter
+def avatar_bg(user):
+    """Attributes that turn a letter-avatar into the person's photo (when they have one)."""
+    from django.utils.html import format_html
+    try:
+        photo = user.profile.photo
+    except Exception:
+        return ""
+    if not photo:
+        return ""
+    return format_html(' data-photo style="background-image:url(\'{}\')"', photo.url)

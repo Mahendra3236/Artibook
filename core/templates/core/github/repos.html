@@ -1,0 +1,46 @@
+{% extends "core/base.html" %}
+{% load artibook %}
+{% block title %}{{ person.username }}'s GitHub{% endblock %}
+{% block content %}
+<a class="text-btn back-link" href="{% url 'profile' person.username %}">← {{ person.get_full_name|default:person.username }}</a>
+<div class="page-head gh-page-head">
+  <div class="row gap">
+    {% if u %}<img class="gh-avatar lg" src="{{ u.avatar_url }}&s=160" alt="">{% endif %}
+    <div><h1>{{ person.username }}'s projects on GitHub</h1>
+      <a class="small" href="https://github.com/{{ gh }}" target="_blank" rel="noopener nofollow ugc">github.com/{{ gh }} ↗</a></div>
+  </div>
+</div>
+{% if problem %}<div class="card empty">{{ problem }}</div>{% else %}
+<div class="card filter-bar">
+  <input type="search" id="repo-q" placeholder="Find a repository…" aria-label="Find a repository">
+  <select id="repo-lang" aria-label="Language"><option value="">All languages</option>{% for l in languages %}<option>{{ l }}</option>{% endfor %}</select>
+  <select id="repo-sort" aria-label="Sort"><option value="pushed">Recently updated</option><option value="stars">Most stars</option><option value="name">Name</option></select>
+  <label class="check-inline"><input type="checkbox" id="repo-forks"> Show forks</label>
+</div>
+<div class="gh-repo-grid wide" id="repo-grid">
+  {% for r in repos %}{% include "core/github/_repo_tile.html" %}{% empty %}<p class="muted">No public repositories.</p>{% endfor %}
+</div>
+<p class="muted small" id="repo-none" hidden>No repositories match.</p>
+<script>
+  (function () {
+    var grid = document.getElementById('repo-grid'), tiles = Array.from(grid.querySelectorAll('.gh-repo'));
+    var q = document.getElementById('repo-q'), lang = document.getElementById('repo-lang'), sort = document.getElementById('repo-sort'), forks = document.getElementById('repo-forks');
+    function apply() {
+      var text = q.value.toLowerCase().trim(), shown = 0;
+      tiles.sort(function (a, b) {
+        if (sort.value === 'stars') return b.dataset.stars - a.dataset.stars;
+        if (sort.value === 'name') return a.dataset.name.localeCompare(b.dataset.name);
+        return (b.dataset.pushed || '').localeCompare(a.dataset.pushed || '');
+      }).forEach(function (t) {
+        var ok = (!text || t.dataset.name.indexOf(text) >= 0 || t.textContent.toLowerCase().indexOf(text) >= 0)
+              && (!lang.value || t.dataset.lang === lang.value) && (forks.checked || !t.querySelector('.pill'));
+        t.hidden = !ok; if (ok) shown++; grid.appendChild(t);
+      });
+      document.getElementById('repo-none').hidden = shown > 0;
+    }
+    [q, lang, sort, forks].forEach(function (el) { el.addEventListener('input', apply); });
+    apply();
+  })();
+</script>
+{% endif %}
+{% endblock %}
